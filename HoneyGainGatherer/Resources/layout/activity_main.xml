@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/mainScroll"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+      android:id="@+id/statusLabel"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:text="@string/status_idle"
+      android:textSize="20sp"
+      android:textStyle="bold" />
+
+    <TextView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:paddingTop="16dp"
+      android:text="@string/local_images_title"
+      android:textStyle="bold" />
+
+    <TextView
+      android:id="@+id/localImagesLabel"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:paddingTop="8dp"
+      android:text="@string/local_images_empty"
+      android:textIsSelectable="true" />
+
+    <TextView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="16dp"
+      android:text="@string/gather"
+      android:textSize="18sp"
+      android:textStyle="bold" />
+
+    <Switch
+      android:id="@+id/gatherToggle"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_gravity="center_horizontal"
+      android:layout_marginTop="8dp"
+      android:textOff="@string/gather_action_off"
+      android:textOn="@string/gather_action_on" />
+
+    <ProgressBar
+      android:id="@+id/progressBar"
+      style="?android:attr/progressBarStyleHorizontal"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="8dp"
+      android:max="100"
+      android:visibility="gone" />
+
+    <TextView
+      android:id="@+id/progressLabel"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="4dp"
+      android:textIsSelectable="true" />
+
+    <Button
+      android:id="@+id/settingsButton"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:text="@string/settings_action" />
+
+    <TextView
+      android:id="@+id/batteryLabel"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:paddingTop="8dp"
+      android:textIsSelectable="true" />
+
+    <Button
+      android:id="@+id/batteryButton"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:text="@string/battery_request" />
+
+    <Button
+      android:id="@+id/donateButton"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:backgroundTint="@color/donate_pink"
+      android:text="@string/donate"
+      android:textColor="@android:color/white" />
+
+    <TextView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:paddingTop="24dp"
+      android:text="@string/log_title"
+      android:textStyle="bold" />
+
+    <TextView
+      android:id="@+id/logLabel"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:paddingTop="8dp"
+      android:text="@string/log_empty"
+      android:textIsSelectable="true" />
+
+    <Button
+      android:id="@+id/clearLogButton"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="8dp"
+      android:text="@string/clear_log" />
+
+  </LinearLayout>
+
+</ScrollView>

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="HoneyGainGatherer/HoneyGainGatherer.csproj" />
+  <Project Path="HoneyGainGatherer.Core/HoneyGainGatherer.Core.csproj" />
+  <Project Path="HoneyGainGatherer.Core.UnitTests/HoneyGainGatherer.Core.UnitTests.csproj" />
+</Solution>

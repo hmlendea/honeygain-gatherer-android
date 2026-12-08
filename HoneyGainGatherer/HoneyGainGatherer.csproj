@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>29</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>HoneyGainGatherer</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <Nullable>enable</Nullable>
+    <ApplicationId>ro.nucilandia.honeygaingatherer</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <PublishTrimmed>false</PublishTrimmed>
+    <AndroidLinkMode>None</AndroidLinkMode>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <AndroidUseAssemblyStore>false</AndroidUseAssemblyStore>
+    <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+    <AndroidStoreUncompressedFileExtensions>.so</AndroidStoreUncompressedFileExtensions>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NuciWeb.HTTP" Version="1.7.2" />
+    <PackageReference Include="Xamarin.AndroidX.Core" Version="1.15.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HoneyGainGatherer.Core\HoneyGainGatherer.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AndroidNativeLibrary Include="Platforms\proot\arm64-v8a\libproot.so" Abi="arm64-v8a" />
+    <AndroidNativeLibrary Include="Platforms\proot\arm64-v8a\libprootloader.so" Abi="arm64-v8a" />
+    <AndroidNativeLibrary Include="Platforms\proot\arm64-v8a\libtalloc.so" Abi="arm64-v8a" />
+    <AndroidNativeLibrary Include="Platforms\proot\arm64-v8a\libandroid-shmem.so" Abi="arm64-v8a" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,60 @@
+using System;
+using System.Threading;
+
+using HoneyGainGatherer.Core.Processes;
+
+namespace HoneyGainGatherer.Core.Runtime
+{
+    /// <summary>
+    /// Wraps a launched process as a running instance of the image.
+    /// </summary>
+    /// <param name="process">The process that runs the image.</param>
+    public sealed class LaunchedProcessExecution(ILaunchedProcess process) : IRuntimeExecution
+    {
+        private readonly ILaunchedProcess process = process
+            ?? throw new ArgumentNullException(nameof(process));
+
+        private bool isDisposed;
+
+        /// <inheritdoc/>
+        public event EventHandler<ProcessOutputLine>? OutputLineProduced
+        {
+            add => process.OutputLineProduced += value;
+            remove => process.OutputLineProduced -= value;
+        }
+
+        /// <inheritdoc/>
+        public event EventHandler<int>? Terminated;
+
+        /// <inheritdoc/>
+        public bool IsRunning => !process.HasTerminated;
+
+        /// <inheritdoc/>
+        public int ExitCode => process.ExitCode;
+
+        /// <inheritdoc/>
+        public bool WaitForStartup(TimeSpan window)
+            => process.WaitForTermination(window);
+
+        /// <inheritdoc/>
+        public void Stop()
+        {
+            process.Terminate();
+            Terminated?.Invoke(this, ExitCode);
+        }
+
+        /// <inheritdoc/>
+        public void Dispose()
+        {
+            if (isDisposed)
+            {
+                return;
+            }
+
+            isDisposed = true;
+
+            Stop();
+            process.Dispose();
+        }
+    }
+}

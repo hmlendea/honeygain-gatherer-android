@@ -1,0 +1,60 @@
+name: GitHub Release
+
+on:
+  release:
+    types: [ published ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out the repository
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Determine the .NET version
+      id: dotnet
+      run: |
+        TARGET_FRAMEWORK="$(sed -n 's|.*<TargetFramework>\(.*\)</TargetFramework>.*|\1|p' HoneyGainGatherer.Core/HoneyGainGatherer.Core.csproj | head -n 1)"
+
+        if [[ -z "${TARGET_FRAMEWORK}" ]]; then
+          echo 'ERROR: Could not determine the target framework from HoneyGainGatherer.Core/HoneyGainGatherer.Core.csproj.' >&2
+          exit 1
+        fi
+
+        DOTNET_VERSION="${TARGET_FRAMEWORK#net}"
+        echo "version=${DOTNET_VERSION}" >> "$GITHUB_OUTPUT"
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: ${{ steps.dotnet.outputs.version }}.x
+
+    - name: Install the Android workload
+      run: dotnet workload install android
+
+    - name: Extract the version from the GitHub tag
+      id: version
+      run: |
+        VERSION="${{ github.event.release.tag_name }}"
+        VERSION="${VERSION#v}"
+        echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+    - name: Build the release APK
+      run: dotnet publish HoneyGainGatherer/HoneyGainGatherer.csproj -c Release -f net10.0-android --no-restore
+
+    - name: Name the release APK
+      run: mv HoneyGainGatherer/bin/Release/net10.0-android/publish/*-Signed.apk "HoneyGainGatherer_v${{ steps.version.outputs.version }}.apk"
+
+    - name: Publish the release asset
+      uses: softprops/action-gh-release@v2
+      with:
+        files: HoneyGainGatherer_v*.apk
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

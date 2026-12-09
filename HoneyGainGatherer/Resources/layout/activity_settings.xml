@@ -31,31 +31,31 @@
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
       android:paddingTop="16dp"
-      android:text="@string/email_label"
+      android:text="@string/orchestrator_url_label"
       android:textStyle="bold" />
 
     <EditText
-      android:id="@+id/emailInput"
+      android:id="@+id/orchestratorUrlInput"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:autofillHints="emailAddress"
-      android:hint="@string/email_hint"
-      android:inputType="textEmailAddress"
+      android:autofillHints=""
+      android:hint="@string/orchestrator_url_hint"
+      android:inputType="textUri"
       android:textIsSelectable="true" />
 
     <TextView
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
       android:paddingTop="16dp"
-      android:text="@string/password_label"
+      android:text="@string/orchestrator_api_key_label"
       android:textStyle="bold" />
 
     <EditText
-      android:id="@+id/passwordInput"
+      android:id="@+id/orchestratorApiKeyInput"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
       android:autofillHints="password"
-      android:hint="@string/password_hint"
+      android:hint="@string/orchestrator_api_key_hint"
       android:inputType="textPassword" />
 
     <TextView

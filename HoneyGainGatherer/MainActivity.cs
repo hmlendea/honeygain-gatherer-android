@@ -14,6 +14,10 @@ using Android.Widget;
 using Java.IO;
 using Java.Lang;
 
+using Math = System.Math;
+using StringBuilder = System.Text.StringBuilder;
+using Uri = Android.Net.Uri;
+
 using AndroidX.Core.Content;
 
 using HoneyGainGatherer.Core.Configuration;

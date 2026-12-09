@@ -49,8 +49,8 @@ namespace HoneyGainGatherer.Core.UnitTests.Configuration
             store.Save(new GathererSettings
             {
                 DeviceName = "honey-gain-box",
-                EmailAddress = "ilarion.pintilie@nucilandia.ro",
-                Password = "Parola123!",
+                OrchestratorApiKey = "Test1234!",
+                OrchestratorUrl = "https://test.url.com",
                 IsAutoStartEnabled = true
             });
 
@@ -59,8 +59,8 @@ namespace HoneyGainGatherer.Core.UnitTests.Configuration
             Assert.Multiple(() =>
             {
                 Assert.That(settings.DeviceName, Is.EqualTo("honey-gain-box"));
-                Assert.That(settings.EmailAddress, Is.EqualTo("ilarion.pintilie@nucilandia.ro"));
-                Assert.That(settings.Password, Is.EqualTo("Parola123!"));
+                Assert.That(settings.OrchestratorApiKey, Is.EqualTo("Test1234!"));
+                Assert.That(settings.OrchestratorUrl, Is.EqualTo("https://test.url.com"));
                 Assert.That(settings.IsAutoStartEnabled, Is.True);
             });
         }
@@ -70,7 +70,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Configuration
         {
             File.WriteAllText(
                 Path.Combine(directory, "gatherer-settings.json"),
-                "{ \"deviceName\": \"honey-gain-box\", \"emailAddress\": \"ilarion.pintilie@nucilandia.ro\" }");
+                "{ \"deviceName\": \"honey-gain-box\", \"orchestratorUrl\": \"https://test.url.com\" }");
 
             JsonSettingsStore store = CreateStore();
             GathererSettings settings = store.Load();
@@ -100,8 +100,8 @@ namespace HoneyGainGatherer.Core.UnitTests.Configuration
             GathererSettings settings = new()
             {
                 DeviceName = "honey-gain-box",
-                EmailAddress = string.Empty,
-                Password = "Parola123!"
+                OrchestratorApiKey = string.Empty,
+                OrchestratorUrl = string.Empty
             };
 
             Assert.That(settings.HasCredentials, Is.False);

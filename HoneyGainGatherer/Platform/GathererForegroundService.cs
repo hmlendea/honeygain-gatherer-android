@@ -7,6 +7,8 @@ using Android.Content;
 using Android.OS;
 using Java.IO;
 
+using OperationCanceledException = System.OperationCanceledException;
+
 using HoneyGainGatherer.Core.Configuration;
 
 namespace HoneyGainGatherer.Platform

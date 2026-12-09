@@ -55,14 +55,14 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Configuration
 
         [TestCase("")]
         [TestCase("   ")]
-        [TestCase("not-an-email")]
-        public void GivenAnInvalidEmailAddress_WhenValidating_ThenAnArgumentExceptionIsThrown(string emailAddress)
-            => Validate(settings => settings.EmailAddress = emailAddress, nameof(GathererSettings.EmailAddress));
+        [TestCase("http://test.url.com")]
+        public void GivenAnInvalidOrchestratorUrl_WhenValidating_ThenAnArgumentExceptionIsThrown(string orchestratorUrl)
+            => Validate(settings => settings.OrchestratorUrl = orchestratorUrl, nameof(GathererSettings.OrchestratorUrl));
 
         [TestCase("")]
         [TestCase("   ")]
-        public void GivenABlankPassword_WhenValidating_ThenAnArgumentExceptionIsThrown(string password)
-            => Validate(settings => settings.Password = password, nameof(GathererSettings.Password));
+        public void GivenABlankOrchestratorApiKey_WhenValidating_ThenAnArgumentExceptionIsThrown(string orchestratorApiKey)
+            => Validate(settings => settings.OrchestratorApiKey = orchestratorApiKey, nameof(GathererSettings.OrchestratorApiKey));
 
         [TestCase("")]
         [TestCase("   ")]

@@ -75,14 +75,14 @@ namespace HoneyGainGatherer.Core.Configuration
             => new()
             {
                 DeviceName = source.DeviceName,
-                EmailAddress = source.EmailAddress,
+                OrchestratorApiKey = source.OrchestratorApiKey,
+                OrchestratorUrl = source.OrchestratorUrl,
                 ImageRepository = source.ImageRepository,
                 ImageTag = source.ImageTag,
                 IsAutoStartEnabled = source.IsAutoStartEnabled,
                 MaximumArchiveEntries = source.MaximumArchiveEntries,
                 MaximumExtractedBytes = source.MaximumExtractedBytes,
                 MaximumLogLines = source.MaximumLogLines,
-                Password = source.Password,
                 RegistryAuthenticationHost = source.RegistryAuthenticationHost,
                 RegistryHost = source.RegistryHost,
                 RegistryServiceName = source.RegistryServiceName,
@@ -92,12 +92,12 @@ namespace HoneyGainGatherer.Core.Configuration
         private static void Merge(GathererSettings target, GathererSettings source)
         {
             target.DeviceName = source.DeviceName;
-            target.EmailAddress = source.EmailAddress;
+            target.OrchestratorApiKey = source.OrchestratorApiKey;
+            target.OrchestratorUrl = source.OrchestratorUrl;
             target.IsAutoStartEnabled = source.IsAutoStartEnabled;
             target.MaximumArchiveEntries = source.MaximumArchiveEntries;
             target.MaximumExtractedBytes = source.MaximumExtractedBytes;
             target.MaximumLogLines = source.MaximumLogLines;
-            target.Password = source.Password;
             target.RetryIntervalMinutes = source.RetryIntervalMinutes;
 
             if (!string.IsNullOrWhiteSpace(source.ImageRepository))

@@ -25,8 +25,8 @@ namespace HoneyGainGatherer
         private ISettingsStore? store;
 
         private EditText? deviceNameInput;
-        private EditText? emailInput;
-        private EditText? passwordInput;
+        private EditText? orchestratorUrlInput;
+        private EditText? orchestratorApiKeyInput;
         private EditText? retryIntervalInput;
         private CheckBox? autoStartCheckBox;
         private ScrollView? settingsScroll;
@@ -71,8 +71,8 @@ namespace HoneyGainGatherer
         private void ResolveViews()
         {
             deviceNameInput = FindViewById<EditText>(Resource.Id.deviceNameInput);
-            emailInput = FindViewById<EditText>(Resource.Id.emailInput);
-            passwordInput = FindViewById<EditText>(Resource.Id.passwordInput);
+            orchestratorUrlInput = FindViewById<EditText>(Resource.Id.orchestratorUrlInput);
+            orchestratorApiKeyInput = FindViewById<EditText>(Resource.Id.orchestratorApiKeyInput);
             retryIntervalInput = FindViewById<EditText>(Resource.Id.retryIntervalInput);
             autoStartCheckBox = FindViewById<CheckBox>(Resource.Id.autoStartCheckBox);
             settingsScroll = FindViewById<ScrollView>(Resource.Id.settingsScroll);
@@ -98,8 +98,8 @@ namespace HoneyGainGatherer
             GathererSettings settings = store.Load();
 
             SetText(deviceNameInput, settings.DeviceName);
-            SetText(emailInput, settings.EmailAddress);
-            SetText(passwordInput, settings.Password);
+            SetText(orchestratorUrlInput, settings.OrchestratorUrl);
+            SetText(orchestratorApiKeyInput, settings.OrchestratorApiKey);
             SetText(retryIntervalInput, settings.RetryIntervalMinutes.ToString(CultureInfo.CurrentCulture));
 
             if (autoStartCheckBox is not null)
@@ -117,12 +117,12 @@ namespace HoneyGainGatherer
 
             GathererSettings settings = store.Load();
             string deviceName = GetTrimmedText(deviceNameInput);
-            string emailAddress = GetTrimmedText(emailInput);
-            string password = GetText(passwordInput);
+            string orchestratorUrl = GetTrimmedText(orchestratorUrlInput);
+            string orchestratorApiKey = GetText(orchestratorApiKeyInput);
 
             settings.DeviceName = deviceName;
-            settings.EmailAddress = emailAddress;
-            settings.Password = password;
+            settings.OrchestratorUrl = orchestratorUrl;
+            settings.OrchestratorApiKey = orchestratorApiKey;
             settings.IsAutoStartEnabled = autoStartCheckBox is not null && autoStartCheckBox.Checked;
 
             string retryIntervalText = GetTrimmedText(retryIntervalInput);

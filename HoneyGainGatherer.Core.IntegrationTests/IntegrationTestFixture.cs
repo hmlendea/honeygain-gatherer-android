@@ -26,6 +26,8 @@ namespace HoneyGainGatherer.Core.IntegrationTests
             {
                 DeviceName = "honey-gain-box",
                 EmailAddress = "test@example.com",
+                OrchestratorApiKey = "Test1234!",
+                OrchestratorUrl = "https://test.url.com",
                 Password = "Parola123!"
             };
 

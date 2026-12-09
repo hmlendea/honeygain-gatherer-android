@@ -5,6 +5,9 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 
+using Android.App;
+using Android.Content;
+
 using HoneyGainGatherer.Core.Configuration;
 using HoneyGainGatherer.Core.Logging;
 using HoneyGainGatherer.Core.Registry;
@@ -32,6 +35,7 @@ namespace HoneyGainGatherer.Platform
         private readonly GathererSettings settings;
         private readonly RuntimePlatform platform;
         private readonly HttpClient httpClient;
+        private readonly IOrchestratorClient orchestratorClient;
         private readonly string baseDirectory;
         private readonly GathererRunCoordinator coordinator = new();
 
@@ -82,6 +86,7 @@ namespace HoneyGainGatherer.Platform
 
             httpClient = HttpClientCreator.Create();
             httpClient.Timeout = TimeSpan.FromMinutes(10);
+            orchestratorClient = new OrchestratorClient(httpClient);
         }
 
         /// <summary>
@@ -111,7 +116,16 @@ namespace HoneyGainGatherer.Platform
                 TimeSpan.FromMinutes(settings.RetryIntervalMinutes));
 
             return coordinator.RunExclusiveAsync(
-                token => background.RunContinuouslyAsync(settings, token),
+                async token =>
+                {
+                    AccountCredentials account = await orchestratorClient
+                        .GetAccountAsync(settings, token)
+                        .ConfigureAwait(false);
+                    settings.EmailAddress = account.EmailAddress;
+                    settings.Password = account.Password;
+
+                    await background.RunContinuouslyAsync(settings, token).ConfigureAwait(false);
+                },
                 cancellationToken);
         }
 

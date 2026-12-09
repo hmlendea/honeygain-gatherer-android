@@ -70,6 +70,8 @@ namespace HoneyGainGatherer.Core.UnitTests.Runtime
                 new GathererSettings
                 {
                     DeviceName = "honey-gain-box",
+                    OrchestratorApiKey = "Test1234!",
+                    OrchestratorUrl = "https://test.url.com",
                     EmailAddress = "test@example.com",
                     Password = "Parola123!"
                 });
@@ -92,6 +94,8 @@ namespace HoneyGainGatherer.Core.UnitTests.Runtime
                 new GathererSettings
                 {
                     DeviceName = "honey-gain-box",
+                    OrchestratorApiKey = "Test1234!",
+                    OrchestratorUrl = "https://test.url.com",
                     EmailAddress = "test@example.com",
                     Password = "Parola123!"
                 });
@@ -123,6 +127,8 @@ namespace HoneyGainGatherer.Core.UnitTests.Runtime
                 new GathererSettings
                 {
                     DeviceName = "honey-gain-box",
+                    OrchestratorApiKey = "Test1234!",
+                    OrchestratorUrl = "https://test.url.com",
                     EmailAddress = "test@example.com",
                     Password = "Parola123!"
                 });

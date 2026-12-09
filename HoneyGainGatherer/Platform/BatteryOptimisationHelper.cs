@@ -5,6 +5,9 @@ using Android.Content;
 using Android.Net;
 using Android.OS;
 using Android.Provider;
+
+using Uri = Android.Net.Uri;
+
 namespace HoneyGainGatherer.Platform{
     /// <summary>
     /// Inspects and requests the battery optimisation exemption that a permanently running gatherer requires.

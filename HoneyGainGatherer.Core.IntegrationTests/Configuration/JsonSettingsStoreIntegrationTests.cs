@@ -47,8 +47,8 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Configuration
             GathererSettings original = new()
             {
                 DeviceName = "honey-gain-box",
-                EmailAddress = "test@example.com",
-                Password = "Parola123!",
+                OrchestratorApiKey = "Test1234!",
+                OrchestratorUrl = "https://test.url.com",
                 IsAutoStartEnabled = true,
                 MaximumExtractedBytes = 4096,
                 MaximumArchiveEntries = 8,
@@ -67,8 +67,8 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Configuration
             Assert.Multiple(() =>
             {
                 Assert.That(loaded.DeviceName, Is.EqualTo(original.DeviceName));
-                Assert.That(loaded.EmailAddress, Is.EqualTo(original.EmailAddress));
-                Assert.That(loaded.Password, Is.EqualTo(original.Password));
+                Assert.That(loaded.OrchestratorApiKey, Is.EqualTo(original.OrchestratorApiKey));
+                Assert.That(loaded.OrchestratorUrl, Is.EqualTo(original.OrchestratorUrl));
                 Assert.That(loaded.IsAutoStartEnabled, Is.True);
                 Assert.That(loaded.MaximumExtractedBytes, Is.EqualTo(4096));
                 Assert.That(loaded.MaximumArchiveEntries, Is.EqualTo(8));
@@ -202,7 +202,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Configuration
             Assert.Multiple(() =>
             {
                 Assert.That(content, Does.Contain("deviceName"));
-                Assert.That(content, Does.Contain("emailAddress"));
+                Assert.That(content, Does.Contain("orchestratorUrl"));
                 Assert.That(content, Does.Not.Contain("DeviceName"));
             });
         }
@@ -243,8 +243,8 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Configuration
             => new()
             {
                 DeviceName = "honey-gain-box",
-                EmailAddress = "test@example.com",
-                Password = "Parola123!"
+                OrchestratorApiKey = "Test1234!",
+                OrchestratorUrl = "https://test.url.com"
             };
     }
 }

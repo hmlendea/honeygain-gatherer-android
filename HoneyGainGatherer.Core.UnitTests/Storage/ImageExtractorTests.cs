@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -21,9 +20,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
 
         [SetUp]
         public void SetUp()
-        {
-            runtimeRoot = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-        }
+            => runtimeRoot = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
 
         [TearDown]
         public void TearDown()
@@ -35,9 +32,9 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
         }
 
         [Test]
-        public async Task ExtractLayerAsync_WritesARegularFile()
+        public async Task GivenALayerWithARegularFile_WhenExtractingTheLayer_ThenTheFileIsWritten()
         {
-            byte[] archive = LayerArchiveFactory.CreateLayer(("app/honeygain", "#!/bin/sh\n"));
+            byte[] archive = LayerArchiveFactory.CreateLayer(new LayerEntry("app/honeygain", "#!/bin/sh\n"));
 
             ImageExtractor extractor = new(1048576, 1000);
             long extractedBytes = await extractor
@@ -59,9 +56,9 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
         }
 
         [Test]
-        public async Task ExtractLayerAsync_ExtractsAGzipLayer()
+        public async Task GivenAGzipLayer_WhenExtractingTheLayer_ThenTheFileIsWritten()
         {
-            byte[] archive = LayerArchiveFactory.CreateGzipLayer(("app/honeygain", "binary"));
+            byte[] archive = LayerArchiveFactory.CreateGzipLayer(new LayerEntry("app/honeygain", "binary"));
 
             ImageExtractor extractor = new(1048576, 1000);
             await extractor.ExtractLayerAsync(
@@ -75,9 +72,12 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
         }
 
         [Test]
-        public void ExtractLayerAsync_RejectsAnArchiveThatExceedsTheEntryLimit()
+        public void GivenAnArchiveThatExceedsTheEntryLimit_WhenExtractingTheLayer_ThenAnInvalidOperationExceptionIsThrown()
         {
-            byte[] archive = LayerArchiveFactory.CreateLayer(("a", "1"), ("b", "2"), ("c", "3"));
+            byte[] archive = LayerArchiveFactory.CreateLayer(
+                new LayerEntry("a", "1"),
+                new LayerEntry("b", "2"),
+                new LayerEntry("c", "3"));
 
             ImageExtractor extractor = new(1048576, 2);
 
@@ -92,9 +92,9 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
         }
 
         [Test]
-        public void ExtractLayerAsync_RejectsAnArchiveThatExceedsTheSizeLimit()
+        public void GivenAnArchiveThatExceedsTheSizeLimit_WhenExtractingTheLayer_ThenAnInvalidOperationExceptionIsThrown()
         {
-            byte[] archive = LayerArchiveFactory.CreateLayer(("a", new string('x', 4096)));
+            byte[] archive = LayerArchiveFactory.CreateLayer(new LayerEntry("a", new string('x', 4096)));
 
             ImageExtractor extractor = new(1024, 1000);
 
@@ -109,9 +109,9 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
         }
 
         [Test]
-        public void ExtractLayerAsync_RejectsAnEntryOutsideTheRuntimeRoot()
+        public void GivenAnEntryOutsideTheRuntimeRoot_WhenExtractingTheLayer_ThenAnInvalidOperationExceptionIsThrown()
         {
-            byte[] archive = LayerArchiveFactory.CreateLayer(("../escaped", "content"));
+            byte[] archive = LayerArchiveFactory.CreateLayer(new LayerEntry("../escaped", "content"));
 
             ImageExtractor extractor = new(1048576, 1000);
 

@@ -1,5 +1,3 @@
-using System;
-
 namespace HoneyGainGatherer.Core.Logging
 {
     /// <summary>

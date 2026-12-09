@@ -26,7 +26,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Registry
         private readonly GathererSettings settings = new();
 
         [Test]
-        public async Task RequestAccessTokenAsync_ReturnsTheTokenOfThePayload()
+        public async Task GivenATokenResponse_WhenRequestingTheAccessToken_ThenTheTokenIsReturned()
         {
             StubHttpMessageHandler handler = new();
             handler.AddToken(LayerArchiveFactory.CreateTokenPayload("anonymous-token"));
@@ -43,7 +43,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Registry
         }
 
         [Test]
-        public async Task RequestAccessTokenAsync_RejectsAPayloadWithoutAToken()
+        public async Task GivenAPayloadWithoutAToken_WhenRequestingTheAccessToken_ThenAnInvalidOperationExceptionIsThrown()
         {
             StubHttpMessageHandler handler = new();
             handler.AddToken("{ \"errors\": [] }");
@@ -56,13 +56,13 @@ namespace HoneyGainGatherer.Core.UnitTests.Registry
         }
 
         [Test]
-        public async Task ResolveManifestAsync_SelectsTheManifestOfTheRequestedArchitecture()
+        public async Task GivenAManifestList_WhenResolvingTheManifest_ThenTheRequestedArchitectureIsSelected()
         {
             StubHttpMessageHandler handler = new();
             handler.AddManifest(
                 settings.ImageTag,
                 LayerArchiveFactory.CreateManifestList("arm64", PlatformDigest));
-            handler.AddManifest(PlatformDigest, LayerArchiveFactory.CreatePlatformManifest(("sha256:a", 10)));
+            handler.AddManifest(PlatformDigest, LayerArchiveFactory.CreatePlatformManifest(new LayerDescriptor("sha256:a", 10)));
 
             RegistryClient client = new(new HttpClient(handler));
 
@@ -81,7 +81,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Registry
         }
 
         [Test]
-        public async Task ResolveManifestAsync_RejectsAnImageWithoutTheRequestedArchitecture()
+                public async Task GivenAnImageWithoutTheRequestedArchitecture_WhenResolvingTheManifest_ThenAnInvalidOperationExceptionIsThrown()
         {
             StubHttpMessageHandler handler = new();
             handler.AddManifest(

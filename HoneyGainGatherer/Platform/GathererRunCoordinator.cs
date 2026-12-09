@@ -7,7 +7,7 @@ namespace HoneyGainGatherer.Platform
     /// <summary>
     /// Serialises the gatherer runs so that only one image runs at a time.
     /// </summary>
-    public sealed class GathererRunCoordinator
+    public sealed class GathererRunCoordinator : IGathererRunCoordinator
     {
         private readonly SemaphoreSlim runSemaphore = new(1, 1);
 

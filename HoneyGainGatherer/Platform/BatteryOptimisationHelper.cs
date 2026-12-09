@@ -13,11 +13,23 @@ namespace HoneyGainGatherer.Platform
     /// Inspects and requests the battery optimisation exemption that a permanently running gatherer requires.
     /// </summary>
     /// <param name="context">The context that is used to reach the system services.</param>
-    public sealed class BatteryOptimisationHelper(Context context)
+    public sealed class BatteryOptimisationHelper : IBatteryOptimisationHelper
     {
-        private readonly Context context = context
-            ?? throw new ArgumentNullException(nameof(context));
-        private readonly PowerManager? powerManager = context.GetSystemService(Context.PowerService) as PowerManager;
+        private readonly Context context;
+
+        private readonly PowerManager? powerManager;
+
+        /// <summary>
+        /// Initialises a new instance of the <see cref="BatteryOptimisationHelper"/> class.
+        /// </summary>
+        /// <param name="context">The context that is used to reach the system services.</param>
+        public BatteryOptimisationHelper(Context context)
+        {
+            ArgumentNullException.ThrowIfNull(context);
+
+            this.context = context;
+            powerManager = context.GetSystemService(Context.PowerService) as PowerManager;
+        }
 
         /// <summary>
         /// Gets a value indicating whether the application is exempt from battery optimisation.
@@ -35,7 +47,12 @@ namespace HoneyGainGatherer.Platform
 
             intent.SetData(AndroidUri.Parse(string.Concat("package:", GathererConstants.PackageName)));
 
-            return IsResolvable(intent) ? intent : null;
+            if (IsResolvable(intent))
+            {
+                return intent;
+            }
+
+            return null;
         }
 
         /// <summary>
@@ -46,12 +63,15 @@ namespace HoneyGainGatherer.Platform
         {
             Intent intent = new(Settings.ActionIgnoreBatteryOptimizationSettings);
 
-            return IsResolvable(intent) ? intent : null;
+            if (IsResolvable(intent))
+            {
+                return intent;
+            }
+
+            return null;
         }
 
         private bool IsResolvable(Intent intent)
-            => Build.VERSION.SdkInt < BuildVersionCodes.Tiramisu
-                ? intent.ResolveActivity(context.PackageManager!) is not null
-                : intent.ResolveActivity(context.PackageManager!) is not null;
+            => intent.ResolveActivity(context.PackageManager!) is not null;
     }
 }

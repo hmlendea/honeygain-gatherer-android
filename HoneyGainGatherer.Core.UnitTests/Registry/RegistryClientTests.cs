@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 using HoneyGainGatherer.Core.Registry;
 
@@ -31,10 +33,10 @@ namespace HoneyGainGatherer.Core.UnitTests.Registry
             """;
 
         [Test]
-        public void ParseLayers_ReadsEveryLayerInOrder()
+        public void GivenAManifest_WhenParsingTheLayers_ThenEveryLayerIsReadInOrder()
         {
             System.Collections.Generic.IReadOnlyList<ImageLayer> layers =
-                RegistryClient.ParseLayers(ManifestPayload);
+                RegistryClient.ParseLayers(ManifestPayload).ToList();
 
             Assert.Multiple(() =>
             {
@@ -48,13 +50,13 @@ namespace HoneyGainGatherer.Core.UnitTests.Registry
         }
 
         [Test]
-        public void ParseLayers_RejectsAManifestWithoutLayers()
+        public void GivenAManifestWithoutLayers_WhenParsingTheLayers_ThenAnInvalidOperationExceptionIsThrown()
             => Assert.That(
                 () => RegistryClient.ParseLayers("{ \"layers\": [] }"),
                 Throws.TypeOf<InvalidOperationException>());
 
         [Test]
-        public void ParseLayers_RejectsAMalformedPayload()
+        public void GivenAMalformedManifest_WhenParsingTheLayers_ThenAnInvalidOperationExceptionIsThrown()
             => Assert.That(
                 () => RegistryClient.ParseLayers("{ not json"),
                 Throws.TypeOf<InvalidOperationException>());

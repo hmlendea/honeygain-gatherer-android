@@ -1,5 +1,6 @@
-using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 using HoneyGainGatherer.Core.Storage;
 
@@ -21,9 +22,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
 
         [SetUp]
         public void SetUp()
-        {
-            baseDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-        }
+            => baseDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
 
         [TearDown]
         public void TearDown()
@@ -35,7 +34,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
         }
 
         [Test]
-        public void GetEffectiveImage_ReturnsNullWhenNothingIsStored()
+        public void GivenNoStoredImages_WhenResolvingTheEffectiveImage_ThenNullIsReturned()
         {
             LocalImageInventory inventory = new(new GathererPaths(baseDirectory));
 
@@ -43,7 +42,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
         }
 
         [Test]
-        public void GetEffectiveImage_ReturnsTheActiveImage()
+        public void GivenAnActiveImage_WhenResolvingTheEffectiveImage_ThenTheActiveImageIsReturned()
         {
             GathererPaths paths = new(baseDirectory);
             string activeDirectory = paths.GetImageDirectory("linux-arm64", Digest);
@@ -60,7 +59,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
         }
 
         [Test]
-        public void GetEffectiveImage_FallsBackToTheNewestCompleteImageWithoutAPointer()
+        public void GivenCompleteImagesWithoutAPointer_WhenResolvingTheEffectiveImage_ThenTheNewestCompleteImageIsReturned()
         {
             GathererPaths paths = new(baseDirectory);
 
@@ -75,7 +74,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
         }
 
         [Test]
-        public void GetEffectiveImage_PrefersACompleteImageOverAnIncompleteOne()
+        public void GivenACompleteAndAnIncompleteImage_WhenResolvingTheEffectiveImage_ThenTheCompleteImageIsPreferred()
         {
             GathererPaths paths = new(baseDirectory);
 
@@ -97,7 +96,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
         }
 
         [Test]
-        public void GetAll_ReturnsNothingWhenNoImageWasDownloaded()
+        public void GivenNoImageWasDownloaded_WhenListingTheImages_ThenNothingIsReturned()
         {
             LocalImageInventory inventory = new(new GathererPaths(baseDirectory));
 
@@ -105,7 +104,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
         }
 
         [Test]
-        public void GetAll_ReportsACompleteImage()
+        public void GivenACompleteImage_WhenListingTheImages_ThenTheImageIsReported()
         {
             GathererPaths paths = new(baseDirectory);
             string runtimeRoot = GathererPaths.GetRuntimeRoot(paths.GetImageDirectory("linux-arm64", Digest));
@@ -115,7 +114,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
             File.WriteAllBytes(entrypoint, [1, 2, 3, 4]);
 
             LocalImageInventory inventory = new(paths);
-            System.Collections.Generic.IReadOnlyList<LocalImage> images = inventory.GetAll();
+            List<LocalImage> images = [.. inventory.GetAll()];
 
             Assert.Multiple(() =>
             {
@@ -129,7 +128,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
         }
 
         [Test]
-        public void GetAll_ReportsAnIncompleteImage()
+        public void GivenAnIncompleteImage_WhenListingTheImages_ThenTheImageIsReportedAsIncomplete()
         {
             GathererPaths paths = new(baseDirectory);
 
@@ -137,26 +136,26 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
 
             LocalImageInventory inventory = new(paths);
 
-            Assert.That(inventory.GetAll()[0].IsComplete, Is.False);
+            Assert.That(inventory.GetAll().First().IsComplete, Is.False);
         }
 
         [Test]
-        public void GetAll_MarksTheActiveImage()
+        public void GivenAnActiveImage_WhenListingTheImages_ThenTheImageIsMarkedAsActive()
         {
             GathererPaths paths = new(baseDirectory);
             string imageDirectory = paths.GetImageDirectory("linux-arm64", Digest);
 
             Directory.CreateDirectory(GathererPaths.GetRuntimeRoot(imageDirectory));
-            Directory.CreateDirectory(Paths.ImagesDirectory(paths));
+            Directory.CreateDirectory(paths.ImagesDirectory);
             File.WriteAllText(paths.CurrentImagePointerPath, imageDirectory);
 
             LocalImageInventory inventory = new(paths);
 
-            Assert.That(inventory.GetAll()[0].IsActive, Is.True);
+            Assert.That(inventory.GetAll().First().IsActive, Is.True);
         }
 
         [Test]
-        public void Remove_DeletesTheImageAndItsExtractedFiles()
+        public void GivenAStoredImage_WhenRemovingIt_ThenTheImageAndItsExtractedFilesAreDeleted()
         {
             GathererPaths paths = new(baseDirectory);
             string imageDirectory = paths.GetImageDirectory("linux-arm64", Digest);
@@ -174,7 +173,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
         }
 
         [Test]
-        public void Remove_ReturnsFalseForAnUnknownImage()
+        public void GivenAnUnknownImage_WhenRemovingIt_ThenFalseIsReturned()
         {
             LocalImageInventory inventory = new(new GathererPaths(baseDirectory));
 
@@ -182,7 +181,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
         }
 
         [Test]
-        public void RetainOnly_RemovesEveryOtherImageVersion()
+        public void GivenTwoImages_WhenRetainingOnlyOne_ThenEveryOtherImageIsRemoved()
         {
             GathererPaths paths = new(baseDirectory);
 
@@ -197,12 +196,12 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
             {
                 Assert.That(removed, Is.EqualTo(1));
                 Assert.That(inventory.GetAll(), Has.Count.EqualTo(1));
-                Assert.That(inventory.GetAll()[0].Label, Is.EqualTo(Label));
+                Assert.That(inventory.GetAll().First().Label, Is.EqualTo(Label));
             });
         }
 
         [Test]
-        public void RetainOnly_KeepsASingleImageUnchanged()
+        public void GivenASingleImage_WhenRetainingOnlyIt_ThenNothingIsRemoved()
         {
             GathererPaths paths = new(baseDirectory);
 
@@ -218,19 +217,10 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
         }
 
         [Test]
-        public void DeriveDigest_RestoresTheDigestPrefix()
+        public void GivenALabelledImage_WhenDerivingTheDigest_ThenTheDigestPrefixIsRestored()
             => Assert.That(
                 LocalImageInventory.DeriveDigest(Label),
                 Is.EqualTo(string.Concat("sha256:", Digest)));
 
-        private static class Paths
-        {
-            internal static string ImagesDirectory(GathererPaths paths)
-            {
-                Directory.CreateDirectory(paths.ImagesDirectory);
-
-                return paths.ImagesDirectory;
-            }
-        }
     }
 }

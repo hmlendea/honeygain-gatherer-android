@@ -1,11 +1,13 @@
 using System;
+using System.Globalization;
 
 using Android.App;
 using Android.OS;
+using Android.Views;
 using Android.Widget;
+using Java.IO;
 
 using HoneyGainGatherer.Core.Configuration;
-using HoneyGainGatherer.Core.Runtime;
 using HoneyGainGatherer.Platform;
 
 namespace HoneyGainGatherer
@@ -17,8 +19,8 @@ namespace HoneyGainGatherer
         Label = "@string/settings_title",
         Exported = false,
         Name = "ro.nucilandia.honeygaingatherer.SettingsActivity",
-        WindowSoftInputMode = Android.Views.SoftInput.AdjustResize)]
-    public class SettingsActivity : Activity
+        WindowSoftInputMode = SoftInput.AdjustResize)]
+    public sealed class SettingsActivity : Activity
     {
         private ISettingsStore? store;
 
@@ -36,7 +38,7 @@ namespace HoneyGainGatherer
 
             SetContentView(Resource.Layout.activity_settings);
 
-            store = GathererPlatform.CreateSettingsStore(FilesDir?.AbsolutePath ?? string.Empty);
+            store = GathererPlatform.CreateSettingsStore(GetBaseDirectory());
 
             ResolveViews();
             BindButtons();
@@ -98,7 +100,7 @@ namespace HoneyGainGatherer
             SetText(deviceNameInput, settings.DeviceName);
             SetText(emailInput, settings.EmailAddress);
             SetText(passwordInput, settings.Password);
-            SetText(retryIntervalInput, settings.RetryIntervalMinutes.ToString(System.Globalization.CultureInfo.CurrentCulture));
+            SetText(retryIntervalInput, settings.RetryIntervalMinutes.ToString(CultureInfo.CurrentCulture));
 
             if (autoStartCheckBox is not null)
             {
@@ -113,20 +115,22 @@ namespace HoneyGainGatherer
                 return;
             }
 
-            string deviceName = deviceNameInput?.Text?.Trim() ?? string.Empty;
-
             GathererSettings settings = store.Load();
+            string deviceName = GetTrimmedText(deviceNameInput);
+            string emailAddress = GetTrimmedText(emailInput);
+            string password = GetText(passwordInput);
 
             settings.DeviceName = deviceName;
-            settings.EmailAddress = emailInput?.Text?.Trim() ?? string.Empty;
-            settings.Password = passwordInput?.Text ?? string.Empty;
-            settings.IsAutoStartEnabled = autoStartCheckBox?.Checked ?? false;
-            settings.RetryIntervalMinutes = int.TryParse(
-                (retryIntervalInput?.Text ?? string.Empty).Trim(),
-                System.Globalization.CultureInfo.CurrentCulture,
-                out int retryInterval)
-                ? retryInterval
-                : settings.RetryIntervalMinutes;
+            settings.EmailAddress = emailAddress;
+            settings.Password = password;
+            settings.IsAutoStartEnabled = autoStartCheckBox is not null && autoStartCheckBox.Checked;
+
+            string retryIntervalText = GetTrimmedText(retryIntervalInput);
+
+            if (int.TryParse(retryIntervalText, CultureInfo.CurrentCulture, out int retryInterval))
+            {
+                settings.RetryIntervalMinutes = retryInterval;
+            }
 
             try
             {
@@ -144,6 +148,38 @@ namespace HoneyGainGatherer
             ShowMessage(GetString(Resource.String.settings_saved));
             Finish();
         }
+
+        private string GetBaseDirectory()
+        {
+            File? filesDirectory = FilesDir;
+
+            if (filesDirectory is null)
+            {
+                return string.Empty;
+            }
+
+            string? absolutePath = filesDirectory.AbsolutePath;
+
+            if (absolutePath is null)
+            {
+                return string.Empty;
+            }
+
+            return absolutePath;
+        }
+
+        private static string GetText(EditText? input)
+        {
+            if (input is null || input.Text is null)
+            {
+                return string.Empty;
+            }
+
+            return input.Text;
+        }
+
+        private static string GetTrimmedText(EditText? input)
+            => GetText(input).Trim();
 
         private static void SetText(EditText? input, string value)
         {

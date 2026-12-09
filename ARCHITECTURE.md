@@ -130,16 +130,18 @@ The principal runtime sequence is:
 
 | Component | Responsibility | Principal Dependencies | Lifetime or Ownership |
 |-----------|----------------|------------------------|-----------------------|
-| `AndroidGathererRuntime` | Composes the core services with the Android adapters and exposes the continuous run | `ImageGatherer`, `GathererLog`, `GathererPaths`, `DeviceNameServers` | Owned by the service for the duration of the run |
+| `AndroidGathererRuntime` | Composes the core services with the Android adapters and exposes the continuous run, as `IAndroidGathererRuntime` | `ImageGatherer`, `GathererLog`, `IGathererPaths`, `DeviceNameServers`, `IGathererRunCoordinator` | Owned by the service for the duration of the run |
 | `BackgroundGatherer` | Repeats the run and applies the retry interval | `IImageGatherer`, `IGathererLog` | Created per run |
-| `ImageGatherer` | Resolves, extracts, and starts one image | `RegistryClient`, `IImageExtractor`, `IRuntimeExecutor`, `RuntimePlanBuilder`, `GathererPaths` | Created per run |
+| `ImageGatherer` | Resolves, extracts, and starts one image | `IRegistryClient`, `IImageExtractor`, `IRuntimeExecutor`, `RuntimePlanBuilder`, `IGathererPaths` | Created per run |
 | `RegistryClient` | Speaks the Docker Registry HTTP API v2 | `HttpClient` | Created per run |
 | `ImageExtractor` | Unpacks a layer into the runtime root with bounds | `System.Formats.Tar` | Created per run |
 | `RuntimePlanBuilder` | Builds the account arguments, the proot arguments, and the resolver configuration | `GathererPaths`, `RuntimePlatform` | Static |
 | `ProotRuntimeExecutor` | Starts the image through the bundled proot user-space chroot, which needs no superuser access | `IProcessLauncher`, `IGathererLog` | Created per run |
 | `GathererLog` | Appends the activity log to a bounded file | File system | Created per run |
-| `GathererForegroundService` | Starts and stops the continuous run | `AndroidGathererRuntime`, `ISettingsStore` | Device-scoped |
-| `MainActivity` | Shows the state and the activity log, and starts the gatherer | `ISettingsStore`, `GathererLogReader` | Foreground |
+| `GathererRunCoordinator` | Serialises the runs so that only one image runs at a time, as `IGathererRunCoordinator` | Semaphore | Device-scoped |
+| `GathererForegroundService` | Starts and stops the continuous run | `IAndroidGathererRuntime`, `ISettingsStore` | Device-scoped |
+| `MainActivity` | Shows the state and the activity log, and starts the gatherer | `ISettingsStore`, `IBatteryOptimisationHelper`, `GathererLogReader` | Foreground |
+| `BatteryOptimisationHelper` | Inspects and requests the battery optimisation exemption, as `IBatteryOptimisationHelper` | `PowerManager` | Foreground |
 | `SettingsActivity` | Edits the device name, the account, and the retry interval | `ISettingsStore` | Foreground |
 
 ## 🗂️ Architectural Areas
@@ -214,6 +216,11 @@ flowchart LR
 | Device root shell (`su`) | Outbound | `su -c <command>`, used only for the chroot mode | `AndroidProcessLauncher` | A missing or denied shell selects the proot mode instead |
 | Settings file | Bidirectional | A camelCase JSON document | `ISettingsStore` | A malformed file is ignored and the defaults apply |
 | Activity log | Outbound | Line-oriented text | `IGathererLog` | Write failures are ignored so that logging never interrupts a run |
+| Image extraction | Inbound | A layer stream plus its declared size | `IImageExtractor` | A bound violation aborts the extraction and leaves the previous image intact |
+| Registry access | Outbound | `IRegistryClient`: a token, a resolved manifest, and a layer stream | `IRegistryClient` | A non-success status raises an exception |
+| Gatherer run | Inbound | `IImageGatherer.RunAsync` and `IBackgroundGatherer.RunContinuouslyAsync` | `IImageGatherer`, `IBackgroundGatherer` | A failure is reported and retried after the interval |
+| Directory layout | Inbound | `IGathererPaths`: the image, log, and pointer locations | `IGathererPaths` | A missing directory is created on demand |
+| Local image inventory | Inbound | `ILocalImageInventory`: the listing, resolution, retention, and removal of stored images | `ILocalImageInventory` | A failed removal reports without interrupting the run |
 
 ## 🔀 Key Processes
 

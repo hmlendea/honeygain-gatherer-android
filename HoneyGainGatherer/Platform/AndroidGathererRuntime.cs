@@ -1,11 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-
-using Android.App;
-using Android.Content;
 
 using HoneyGainGatherer.Core.Configuration;
 using HoneyGainGatherer.Core.Logging;
@@ -17,6 +15,7 @@ using HoneyGainGatherer.Core.Storage;
 using NuciLog;
 using NuciLog.Configuration;
 using NuciLog.Core;
+
 using NuciWeb.HTTP;
 
 namespace HoneyGainGatherer.Platform
@@ -24,9 +23,9 @@ namespace HoneyGainGatherer.Platform
     /// <summary>
     /// Composes and runs the gatherer on the Android platform.
     /// </summary>
-    public sealed class AndroidGathererRuntime : IDisposable
+    public sealed class AndroidGathererRuntime : IAndroidGathererRuntime
     {
-        private static readonly TimeSpan ObservationWindow = TimeSpan.FromSeconds(20);
+        private const int StartupWindowSeconds = 20;
 
         private readonly GathererLog log;
         private readonly GathererPaths paths;
@@ -105,7 +104,7 @@ namespace HoneyGainGatherer.Platform
                 log,
                 paths,
                 platform,
-                startupWindow: TimeSpan.FromSeconds(20));
+                startupWindow: TimeSpan.FromSeconds(StartupWindowSeconds));
 
             BackgroundGatherer background = new(
                 gatherer,
@@ -123,11 +122,10 @@ namespace HoneyGainGatherer.Platform
         /// <returns>The executor that starts the image on this device.</returns>
         private IRuntimeExecutor CreateRuntimeExecutor()
         {
-            System.Collections.Generic.IReadOnlyList<string> nameServers = DeviceNameServers.GetAddresses();
+            IEnumerable<string> nameServers = DeviceNameServers.GetAddresses();
 
             Context context = Application.Context;
-            string nativeLibraryDirectory = context.ApplicationInfo?.NativeLibraryDir
-                ?? Path.Combine(context.ApplicationInfo?.DataDir ?? baseDirectory, "lib");
+            string nativeLibraryDirectory = GetNativeLibraryDirectory(context, baseDirectory);
 
             return new ProotRuntimeExecutor(
                 new AndroidProcessLauncher(),
@@ -136,6 +134,25 @@ namespace HoneyGainGatherer.Platform
                 Path.Combine(nativeLibraryDirectory, "libprootloader.so"),
                 Path.Combine(baseDirectory, "proot-tmp"),
                 nameServers);
+        }
+
+        private static string GetNativeLibraryDirectory(Context context, string baseDirectory)
+        {
+            string? nativeLibraryDirectory = context.ApplicationInfo?.NativeLibraryDir;
+
+            if (nativeLibraryDirectory is not null)
+            {
+                return nativeLibraryDirectory;
+            }
+
+            string? dataDirectory = context.ApplicationInfo?.DataDir;
+
+            if (dataDirectory is null)
+            {
+                dataDirectory = baseDirectory;
+            }
+
+            return Path.Combine(dataDirectory, "lib");
         }
 
         /// <summary>
@@ -147,7 +164,6 @@ namespace HoneyGainGatherer.Platform
             ArgumentNullException.ThrowIfNull(exception);
 
             log.WriteError(GathererOperation.Gatherer, "The gatherer failed.", exception);
-            Android.Util.Log.Error(GathererConstants.LogTag, exception.ToString());
         }
 
         /// <inheritdoc/>

@@ -7,17 +7,17 @@ namespace HoneyGainGatherer.Core.Storage
     /// <summary>
     /// Lists and removes the image versions that are stored on the device.
     /// </summary>
-    public sealed class LocalImageInventory
+    public sealed class LocalImageInventory : ILocalImageInventory
     {
         private const string DigestPrefix = "sha256:";
 
-        private readonly GathererPaths paths;
+        private readonly IGathererPaths paths;
 
         /// <summary>
         /// Initialises a new instance of the <see cref="LocalImageInventory"/> class.
         /// </summary>
         /// <param name="paths">The directories of the gatherer.</param>
-        public LocalImageInventory(GathererPaths paths)
+        public LocalImageInventory(IGathererPaths paths)
         {
             ArgumentNullException.ThrowIfNull(paths);
 
@@ -28,7 +28,7 @@ namespace HoneyGainGatherer.Core.Storage
         /// Lists the stored image versions, ordered from the newest to the oldest.
         /// </summary>
         /// <returns>The stored image versions.</returns>
-        public IReadOnlyList<LocalImage> GetAll()
+        public IEnumerable<LocalImage> GetAll()
         {
             if (!Directory.Exists(paths.ImagesDirectory))
             {
@@ -70,15 +70,17 @@ namespace HoneyGainGatherer.Core.Storage
         /// <returns>The active image when the pointer resolves, otherwise the newest complete image, otherwise the newest image, otherwise <c>null</c>.</returns>
         public LocalImage? GetEffectiveImage()
         {
-            IReadOnlyList<LocalImage> images = GetAll();
+            List<LocalImage> images = new(GetAll());
 
             if (images.Count.Equals(0))
             {
                 return null;
             }
 
-            foreach (LocalImage image in images)
+            for (int index = images.Count - 1; index >= 0; index--)
             {
+                LocalImage image = images[index];
+
                 if (image.IsActive)
                 {
                     return image;
@@ -171,9 +173,12 @@ namespace HoneyGainGatherer.Core.Storage
 
             int separator = label.LastIndexOf('-');
 
-            return separator < 0 || separator == label.Length - 1
-                ? label
-                : string.Concat(DigestPrefix, label[(separator + 1)..]);
+            if (separator < 0 || separator == label.Length - 1)
+            {
+                return label;
+            }
+
+            return string.Concat(DigestPrefix, label[(separator + 1)..]);
         }
 
         private string ReadActiveLabel()
@@ -187,7 +192,12 @@ namespace HoneyGainGatherer.Core.Storage
             {
                 string directory = File.ReadAllText(paths.CurrentImagePointerPath).Trim();
 
-                return directory.Length > 0 ? Path.GetFileName(directory) : string.Empty;
+                if (directory.Length.Equals(0))
+                {
+                    return string.Empty;
+                }
+
+                return Path.GetFileName(directory);
             }
             catch (IOException)
             {

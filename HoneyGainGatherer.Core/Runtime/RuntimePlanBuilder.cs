@@ -68,7 +68,7 @@ namespace HoneyGainGatherer.Core.Runtime
         /// </summary>
         /// <param name="plan">The plan that describes the image.</param>
         /// <returns>The proot arguments, ending with the entry point and its arguments.</returns>
-        public static IReadOnlyList<string> BuildProotArguments(RuntimeLaunchPlan plan)
+        public static IEnumerable<string> BuildProotArguments(RuntimeLaunchPlan plan)
         {
             ArgumentNullException.ThrowIfNull(plan);
 

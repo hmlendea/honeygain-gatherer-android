@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 
 namespace HoneyGainGatherer.Core.Runtime
 {
@@ -59,6 +58,7 @@ namespace HoneyGainGatherer.Core.Runtime
         /// Builds the platform label that names one image version on disk.
         /// </summary>
         /// <returns>The platform label.</returns>
-        public string CreateLabel() => string.Concat("linux-", Architecture);
+        public string CreateLabel()
+            => string.Concat("linux-", Architecture);
     }
 }

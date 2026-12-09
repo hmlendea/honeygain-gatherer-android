@@ -49,7 +49,11 @@ namespace HoneyGainGatherer.Core.Registry
 
             return new UriBuilder(Uri.UriSchemeHttps, settings.RegistryHost)
             {
-                Path = $"/v2/{settings.ImageRepository}/manifests/{reference}"
+                Path = string.Concat(
+                    "/v2/",
+                    EscapePathSegments(settings.ImageRepository),
+                    "/manifests/",
+                    EscapePathSegment(reference))
             }.Uri;
         }
 
@@ -66,8 +70,27 @@ namespace HoneyGainGatherer.Core.Registry
 
             return new UriBuilder(Uri.UriSchemeHttps, settings.RegistryHost)
             {
-                Path = $"/v2/{settings.ImageRepository}/blobs/{digest}"
+                Path = string.Concat(
+                    "/v2/",
+                    EscapePathSegments(settings.ImageRepository),
+                    "/blobs/",
+                    EscapePathSegment(digest))
             }.Uri;
+        }
+
+        private static string EscapePathSegment(string value)
+            => Uri.EscapeDataString(value).Replace("%3A", ":", StringComparison.OrdinalIgnoreCase);
+
+        private static string EscapePathSegments(string value)
+        {
+            string[] segments = value.Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+            for (int index = 0; index < segments.Length; index++)
+            {
+                segments[index] = Uri.EscapeDataString(segments[index]);
+            }
+
+            return string.Join('/', segments);
         }
 
         /// <summary>

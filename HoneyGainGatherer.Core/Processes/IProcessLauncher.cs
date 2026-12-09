@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace HoneyGainGatherer.Core.Processes
 {
     /// <summary>
@@ -13,6 +10,6 @@ namespace HoneyGainGatherer.Core.Processes
         /// </summary>
         /// <param name="request">The process to start.</param>
         /// <returns>The running process.</returns>
-        ILaunchedProcess Start(ProcessLaunchRequest request);
+        public ILaunchedProcess Start(ProcessLaunchRequest request);
     }
 }

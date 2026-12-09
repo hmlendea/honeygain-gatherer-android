@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -13,7 +14,7 @@ namespace HoneyGainGatherer.Core.Service
     /// <summary>
     /// Starts the image once, leaves it running, and restarts it after a configurable delay when it terminates.
     /// </summary>
-    public sealed class BackgroundGatherer
+    public sealed class BackgroundGatherer : IBackgroundGatherer
     {
         private readonly IImageGatherer gatherer;
         private readonly IGathererLog log;
@@ -58,20 +59,18 @@ namespace HoneyGainGatherer.Core.Service
 
                 // A running image reports a complete, determinate step so that the interface stops
                 // indicating an indeterminate start-up; a failed one stays indeterminate until the retry.
-                log.ReportProgress(
-                    GathererOperation.Gatherer,
-                    report.Message,
-                    report.Execution is null ? null : 1d,
-                    new LogInfo(GathererLogInfoKey.Digest, report.ImageDigest));
-
                 if (report.Execution is null)
                 {
                     log.ReportProgress(
                         GathererOperation.Gatherer,
+                        report.Message,
+                        new LogInfo(GathererLogInfoKey.Digest, report.ImageDigest));
+
+                    log.ReportProgress(
+                        GathererOperation.Gatherer,
                         string.Create(
-                            System.Globalization.CultureInfo.InvariantCulture,
+                            CultureInfo.InvariantCulture,
                             $"{report.Message} Retrying in {retryInterval.TotalMinutes} minutes."),
-                        null,
                         new LogInfo(GathererLogInfoKey.RetryMinutes, retryInterval.TotalMinutes));
 
                     await DelayOrCancel(retryInterval, cancellationToken).ConfigureAwait(false);
@@ -79,12 +78,20 @@ namespace HoneyGainGatherer.Core.Service
                     continue;
                 }
 
+                log.ReportProgress(
+                    GathererOperation.Gatherer,
+                    report.Message,
+                    1d,
+                    new LogInfo(GathererLogInfoKey.Digest, report.ImageDigest));
+
+                IRuntimeExecution execution = report.Execution;
+
                 bool exited = await WaitForExitOrCancelAsync(
-                        report.Execution,
+                        execution,
                         cancellationToken)
                     .ConfigureAwait(false);
 
-                report.Execution.Dispose();
+                execution.Dispose();
 
                 if (!exited)
                 {
@@ -94,10 +101,9 @@ namespace HoneyGainGatherer.Core.Service
                 log.ReportProgress(
                     GathererOperation.Gatherer,
                     string.Create(
-                        System.Globalization.CultureInfo.InvariantCulture,
-                        $"The image exited with code {report.Execution.ExitCode}. Restarting in {retryInterval.TotalMinutes} minutes."),
-                    null,
-                    new LogInfo(GathererLogInfoKey.ExitCode, report.Execution.ExitCode),
+                        CultureInfo.InvariantCulture,
+                        $"The image exited with code {execution.ExitCode}. Restarting in {retryInterval.TotalMinutes} minutes."),
+                    new LogInfo(GathererLogInfoKey.ExitCode, execution.ExitCode),
                     new LogInfo(GathererLogInfoKey.RetryMinutes, retryInterval.TotalMinutes));
 
                 await DelayOrCancel(retryInterval, cancellationToken).ConfigureAwait(false);
@@ -108,20 +114,20 @@ namespace HoneyGainGatherer.Core.Service
             IRuntimeExecution execution,
             CancellationToken cancellationToken)
         {
-            var tcs = new TaskCompletionSource<bool>();
+            TaskCompletionSource<bool> completionSource = new();
 
-            void handler(object? sender, int exitCode) => tcs.TrySetResult(true);
+            void handler(object? sender, int exitCode) => completionSource.TrySetResult(true);
 
             execution.Terminated += handler;
 
             try
             {
                 await Task.WhenAny(
-                        tcs.Task,
+                        completionSource.Task,
                         Task.Delay(Timeout.Infinite, cancellationToken))
                     .ConfigureAwait(false);
 
-                return !cancellationToken.IsCancellationRequested && tcs.Task.IsCompleted;
+                return !cancellationToken.IsCancellationRequested && completionSource.Task.IsCompleted;
             }
             finally
             {

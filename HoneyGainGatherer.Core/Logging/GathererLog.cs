@@ -34,21 +34,20 @@ namespace HoneyGainGatherer.Core.Logging
             => logger.Warn(operation, message, details);
 
         /// <inheritdoc/>
+        public void WriteError(GathererOperation operation, string message, params LogInfo[] details)
+            => logger.Error(operation, message, details);
+
+        /// <inheritdoc/>
+        public void WriteError(GathererOperation operation, string message, Exception exception)
+            => logger.Error(operation, message, exception);
+
+        /// <inheritdoc/>
         public void WriteError(
             GathererOperation operation,
             string message,
-            Exception? exception = null,
+            Exception exception,
             params LogInfo[] details)
-        {
-            if (exception is null)
-            {
-                logger.Error(operation, message, details);
-
-                return;
-            }
-
-            logger.Error(operation, message, exception, details);
-        }
+            => logger.Error(operation, message, exception, details);
 
         /// <inheritdoc/>
         public void WriteRuntimeOutput(GathererOperation operation, string message)
@@ -62,15 +61,35 @@ namespace HoneyGainGatherer.Core.Logging
         }
 
         /// <inheritdoc/>
+        public void ReportProgress(GathererOperation operation, string message)
+            => PublishProgress(operation, message, null, []);
+
+        /// <inheritdoc/>
+        public void ReportProgress(GathererOperation operation, string message, params LogInfo[] details)
+            => PublishProgress(operation, message, null, details);
+
+        /// <inheritdoc/>
         public void ReportProgress(
             GathererOperation operation,
             string message,
-            double? fraction = null,
+            double fraction,
             params LogInfo[] details)
+            => PublishProgress(operation, message, fraction, details);
+
+        private void PublishProgress(
+            GathererOperation operation,
+            string message,
+            double? fraction,
+            LogInfo[] details)
         {
-            GathererProgress progress = new(
-                message,
-                fraction is null ? null : Math.Clamp(fraction.Value, 0, 1));
+            double? resolvedFraction = null;
+
+            if (fraction is not null)
+            {
+                resolvedFraction = Math.Clamp(fraction.Value, 0, 1);
+            }
+
+            GathererProgress progress = new(message, resolvedFraction);
 
             WriteInfo(operation, message, details);
 

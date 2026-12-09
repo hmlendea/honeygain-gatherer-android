@@ -17,17 +17,17 @@ namespace HoneyGainGatherer.Core.UnitTests.Runtime
         [TestCase("arm64", ExpectedResult = "arm64")]
         [TestCase("armeabi-v7a", ExpectedResult = "arm")]
         [TestCase("x86_64", ExpectedResult = "amd64")]
-        public string FromArchitecture_MapsTheDeviceArchitecture(string deviceArchitecture)
+        public string GivenADeviceArchitecture_WhenDescribingThePlatform_ThenTheRegistryArchitectureIsMapped(string deviceArchitecture)
             => RuntimePlatform.FromArchitecture(deviceArchitecture).Architecture;
 
         [Test]
-        public void FromArchitecture_RejectsAnUnsupportedArchitecture()
+        public void GivenAnUnsupportedArchitecture_WhenDescribingThePlatform_ThenAnArgumentOutOfRangeExceptionIsThrown()
             => Assert.That(
                 () => RuntimePlatform.FromArchitecture("mips"),
                 Throws.TypeOf<ArgumentOutOfRangeException>());
 
         [Test]
-        public void CreateLabel_UsesTheLinuxOperatingSystemName()
+        public void GivenAProcessorArchitecture_WhenCreatingTheLabel_ThenTheLinuxOperatingSystemNameIsUsed()
             => Assert.That(
                 RuntimePlatform.FromArchitecture("arm64-v8a").CreateLabel(),
                 Is.EqualTo("linux-arm64"));

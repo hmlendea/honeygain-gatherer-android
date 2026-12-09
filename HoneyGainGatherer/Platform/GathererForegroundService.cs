@@ -5,10 +5,9 @@ using System.Threading.Tasks;
 using Android.App;
 using Android.Content;
 using Android.OS;
-using Android.Widget;
+using Java.IO;
 
 using HoneyGainGatherer.Core.Configuration;
-using HoneyGainGatherer.Core.Service;
 
 namespace HoneyGainGatherer.Platform
 {
@@ -17,17 +16,17 @@ namespace HoneyGainGatherer.Platform
     /// </summary>
     [Service(Exported = false, Enabled = true,
         Name = "ro.nucilandia.honeygaingatherer.Platform.GathererForegroundService")]
-    public class GathererForegroundService : Service
+    public sealed class GathererForegroundService : Service
     {
         /// <summary>
         /// Gets the name of the action that starts the gatherer.
         /// </summary>
-        public const string ActionStart = "ro.nucilandia.honeygaingatherer.START";
+        public static string ActionStart => "ro.nucilandia.honeygaingatherer.START";
 
         /// <summary>
         /// Gets the name of the action that stops the gatherer.
         /// </summary>
-        public const string ActionStop = "ro.nucilandia.honeygaingatherer.STOP";
+        public static string ActionStop => "ro.nucilandia.honeygaingatherer.STOP";
 
         private static CancellationTokenSource? cancellationSource;
 
@@ -37,7 +36,8 @@ namespace HoneyGainGatherer.Platform
         public static bool IsGathererRunning => cancellationSource is not null;
 
         /// <inheritdoc/>
-        public override IBinder? OnBind(Intent? intent) => null;
+        public override IBinder? OnBind(Intent? intent)
+            => null;
 
         /// <inheritdoc/>
         public override StartCommandResult OnStartCommand(Intent? intent, StartCommandFlags flags, int startId)
@@ -69,7 +69,7 @@ namespace HoneyGainGatherer.Platform
                 return;
             }
 
-            string baseDirectory = FilesDir?.AbsolutePath ?? string.Empty;
+            string baseDirectory = GetBaseDirectory();
             ISettingsStore store = GathererPlatform.CreateSettingsStore(baseDirectory);
             GathererSettings settings = store.Load();
 
@@ -94,7 +94,7 @@ namespace HoneyGainGatherer.Platform
             {
                 await runtime.RunContinuouslyAsync(cancellationToken).ConfigureAwait(false);
             }
-            catch (System.OperationCanceledException)
+            catch (OperationCanceledException)
             {
                 // Cancellation ends the run cleanly.
             }
@@ -109,6 +109,25 @@ namespace HoneyGainGatherer.Platform
                 cancellationSource = null;
                 GathererProgressState.Clear();
             }
+        }
+
+        private string GetBaseDirectory()
+        {
+            File? filesDirectory = FilesDir;
+
+            if (filesDirectory is null)
+            {
+                return string.Empty;
+            }
+
+            string? absolutePath = filesDirectory.AbsolutePath;
+
+            if (absolutePath is null)
+            {
+                return string.Empty;
+            }
+
+            return absolutePath;
         }
 
         private void StopGatherer()

@@ -10,28 +10,28 @@ namespace HoneyGainGatherer.Core.Processes
         /// <summary>
         /// Occurs for every line that the process writes.
         /// </summary>
-        event EventHandler<ProcessOutputLine>? OutputLineProduced;
+        public event EventHandler<ProcessOutputLine>? OutputLineProduced;
 
         /// <summary>
         /// Gets a value indicating whether the process has terminated.
         /// </summary>
-        bool HasTerminated { get; }
+        public bool HasTerminated { get; }
 
         /// <summary>
         /// Gets the exit code of the process, which is valid only after it has terminated.
         /// </summary>
-        int ExitCode { get; }
+        public int ExitCode { get; }
 
         /// <summary>
         /// Waits for the process to terminate.
         /// </summary>
         /// <param name="timeout">The longest time to wait.</param>
         /// <returns><c>true</c> when the process terminated; otherwise, <c>false</c>.</returns>
-        bool WaitForTermination(TimeSpan timeout);
+        public bool WaitForTermination(TimeSpan timeout);
 
         /// <summary>
         /// Requests the termination of the process.
         /// </summary>
-        void Terminate();
+        public void Terminate();
     }
 }

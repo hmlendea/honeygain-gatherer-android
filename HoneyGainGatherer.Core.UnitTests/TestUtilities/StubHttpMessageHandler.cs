@@ -50,7 +50,12 @@ namespace HoneyGainGatherer.Core.UnitTests.TestUtilities
         {
             ArgumentNullException.ThrowIfNull(request);
 
-            string path = request.RequestUri?.PathAndQuery ?? string.Empty;
+            string path = string.Empty;
+
+            if (request.RequestUri is not null && request.RequestUri.PathAndQuery is string pathAndQuery)
+            {
+                path = pathAndQuery;
+            }
 
             RequestedAddresses.Add(path);
 
@@ -82,7 +87,14 @@ namespace HoneyGainGatherer.Core.UnitTests.TestUtilities
         }
 
         private static string Find(Dictionary<string, string> payloads, string key)
-            => payloads.TryGetValue(key, out string? payload) ? payload : string.Empty;
+        {
+            if (payloads.TryGetValue(key, out string? payload))
+            {
+                return payload;
+            }
+
+            return string.Empty;
+        }
 
         private static HttpResponseMessage CreateJsonResponse(string payload)
             => new(HttpStatusCode.OK)

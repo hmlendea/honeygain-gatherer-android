@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 
 using HoneyGainGatherer.Core.Configuration;
-using HoneyGainGatherer.Core.Logging;
-using HoneyGainGatherer.Core.Processes;
 using HoneyGainGatherer.Core.Runtime;
 
 using NUnit.Framework;
@@ -17,8 +15,6 @@ namespace HoneyGainGatherer.Core.UnitTests.Runtime
     [TestFixture]
     public sealed class RuntimePlanBuilderTests
     {
-        private const string ImageDirectory = "/data/app/images/linux-arm64-abc";
-
         private static string CreateImageDirectory()
         {
             string imageDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
@@ -34,7 +30,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Runtime
         }
 
         [Test]
-        public void Build_PointsAtTheEntrypointOfTheImage()
+        public void GivenAnExtractedImage_WhenBuildingThePlan_ThenThePlanPointsAtTheEntrypoint()
         {
             string imageDirectory = CreateImageDirectory();
 
@@ -55,15 +51,17 @@ namespace HoneyGainGatherer.Core.UnitTests.Runtime
         }
 
         [Test]
-        public void Build_RejectsAPlanWithoutAnEntrypoint()
+        public void GivenAnImageWithoutAnEntrypoint_WhenBuildingThePlan_ThenAnInvalidOperationExceptionIsThrown()
         {
+            string missingImageDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+
             Assert.That(
-                () => RuntimePlanBuilder.Build("/data/app/images/missing"),
+                () => RuntimePlanBuilder.Build(missingImageDirectory),
                 Throws.TypeOf<InvalidOperationException>());
         }
 
         [Test]
-        public void ApplyCredentials_AddsTheEnvironmentVariablesOfTheImage()
+        public void GivenSettings_WhenApplyingTheCredentials_ThenTheEnvironmentVariablesAreAdded()
         {
             RuntimeLaunchPlan plan = new();
 
@@ -72,20 +70,20 @@ namespace HoneyGainGatherer.Core.UnitTests.Runtime
                 new GathererSettings
                 {
                     DeviceName = "honey-gain-box",
-                    EmailAddress = "john.doe@dummy-domain.com",
+                    EmailAddress = "test@example.com",
                     Password = "Parola123!"
                 });
 
             Assert.Multiple(() =>
             {
                 Assert.That(plan.EnvironmentVariables["DEVICE_NAME"], Is.EqualTo("honey-gain-box"));
-                Assert.That(plan.EnvironmentVariables["EMAIL"], Is.EqualTo("john.doe@dummy-domain.com"));
+                Assert.That(plan.EnvironmentVariables["EMAIL"], Is.EqualTo("test@example.com"));
                 Assert.That(plan.EnvironmentVariables["PASSWORD"], Is.EqualTo("Parola123!"));
             });
         }
 
         [Test]
-        public void ApplyCredentials_AddsTheContainerArguments()
+        public void GivenSettings_WhenApplyingTheCredentials_ThenTheContainerArgumentsAreAdded()
         {
             RuntimeLaunchPlan plan = new();
 
@@ -94,7 +92,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Runtime
                 new GathererSettings
                 {
                     DeviceName = "honey-gain-box",
-                    EmailAddress = "john.doe@dummy-domain.com",
+                    EmailAddress = "test@example.com",
                     Password = "Parola123!"
                 });
 
@@ -104,7 +102,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Runtime
                 {
                     "-tou-accept",
                     "-email",
-                    "john.doe@dummy-domain.com",
+                    "test@example.com",
                     "-pass",
                     "Parola123!",
                     "-device",
@@ -113,11 +111,11 @@ namespace HoneyGainGatherer.Core.UnitTests.Runtime
         }
 
         [Test]
-        public void BuildProotArguments_BindsTheSystemDirectoriesAndEndsWithTheEntrypoint()
+        public void GivenAPlan_WhenBuildingTheProotArguments_ThenTheSystemDirectoriesAreBoundAndTheEntrypointIsLast()
         {
             RuntimeLaunchPlan plan = new()
             {
-                RuntimeRoot = "/data/app/images/linux-arm64-abc/rootfs"
+                RuntimeRoot = Path.Combine(Path.GetTempPath(), "rootfs")
             };
 
             RuntimePlanBuilder.ApplyCredentials(
@@ -125,15 +123,17 @@ namespace HoneyGainGatherer.Core.UnitTests.Runtime
                 new GathererSettings
                 {
                     DeviceName = "honey-gain-box",
-                    EmailAddress = "john.doe@dummy-domain.com",
+                    EmailAddress = "test@example.com",
                     Password = "Parola123!"
                 });
 
-            IReadOnlyList<string> arguments = RuntimePlanBuilder.BuildProotArguments(plan);
+            List<string> arguments = new(RuntimePlanBuilder.BuildProotArguments(plan));
 
             Assert.Multiple(() =>
             {
-                Assert.That(arguments, Does.Contain("--rootfs=/data/app/images/linux-arm64-abc/rootfs"));
+                Assert.That(
+                    arguments,
+                    Does.Contain(string.Concat("--rootfs=", plan.RuntimeRoot)));
                 Assert.That(arguments, Does.Contain("--cwd=/app"));
                 Assert.That(arguments, Does.Contain("--bind=/dev:/dev"));
                 Assert.That(arguments, Does.Contain("--bind=/proc:/proc"));
@@ -144,7 +144,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Runtime
         }
 
         [Test]
-        public void WriteResolverConfig_RecordsTheNameServersInTheGuestFileSystem()
+        public void GivenNameServers_WhenWritingTheResolverConfig_ThenTheyAreRecordedInTheGuestFileSystem()
         {
             string runtimeRoot = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
             Directory.CreateDirectory(Path.Combine(runtimeRoot, "etc"));
@@ -153,14 +153,14 @@ namespace HoneyGainGatherer.Core.UnitTests.Runtime
             {
                 RuntimePlanBuilder.WriteResolverConfig(
                     runtimeRoot,
-                    ["192.168.1.1", "1.1.1.1"]);
+                    ["192.0.2.1", "198.51.100.1"]);
 
                 string content = File.ReadAllText(Path.Combine(runtimeRoot, "etc", "resolv.conf"));
 
                 Assert.Multiple(() =>
                 {
-                    Assert.That(content, Does.Contain("nameserver 192.168.1.1"));
-                    Assert.That(content, Does.Contain("nameserver 1.1.1.1"));
+                    Assert.That(content, Does.Contain("nameserver 192.0.2.1"));
+                    Assert.That(content, Does.Contain("nameserver 198.51.100.1"));
                 });
             }
             finally
@@ -170,7 +170,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Runtime
         }
 
         [Test]
-        public void WriteResolverConfig_DoesNothingWhenTheGuestHasNoEtcDirectory()
+        public void GivenAGuestWithoutAnEtcDirectory_WhenWritingTheResolverConfig_ThenNothingIsWritten()
         {
             string runtimeRoot = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
             Directory.CreateDirectory(runtimeRoot);

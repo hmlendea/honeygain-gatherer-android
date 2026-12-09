@@ -17,7 +17,7 @@ namespace HoneyGainGatherer.Core.Registry
     /// <summary>
     /// Reads the manifests and the layers of the HoneyGain image from the Docker registry.
     /// </summary>
-    public sealed class RegistryClient
+    public sealed class RegistryClient : IRegistryClient
     {
         private const string AccessTokenJsonPropertyName = "token";
         private const int MaximumManifestBytes = 4194304;
@@ -76,7 +76,14 @@ namespace HoneyGainGatherer.Core.Registry
                 throw new InvalidOperationException("The registry did not return an access token.");
             }
 
-            return tokenElement.GetString() ?? string.Empty;
+            string? token = tokenElement.GetString();
+
+            if (token is null)
+            {
+                throw new InvalidOperationException("The registry returned an empty access token.");
+            }
+
+            return token;
         }
 
         /// <summary>
@@ -104,7 +111,7 @@ namespace HoneyGainGatherer.Core.Registry
 
             ManifestList? list = TryDeserialize<ManifestList>(payload);
 
-            if (list?.Manifests.Count is not > 0)
+            if (list is null || list.Manifests.Count.Equals(0))
             {
                 // The registry may return a platform manifest directly, in which case the tag already
                 // identifies the single platform that is available.
@@ -116,9 +123,7 @@ namespace HoneyGainGatherer.Core.Registry
 
             ManifestListEntry? entry = list.Manifests
                 .Where(candidate => candidate.Platform is not null)
-                .FirstOrDefault(candidate =>
-                    string.Equals(candidate.Platform!.OperatingSystem, "linux", StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(candidate.Platform.Architecture, architecture, StringComparison.OrdinalIgnoreCase));
+                .FirstOrDefault(candidate => IsRequestedPlatform(candidate.Platform, architecture));
 
             if (entry is null)
             {
@@ -178,13 +183,13 @@ namespace HoneyGainGatherer.Core.Registry
         /// <param name="manifestPayload">The JSON payload of the manifest.</param>
         /// <returns>The layers of the image.</returns>
         /// <exception cref="InvalidOperationException">Thrown when the payload does not describe any layer.</exception>
-        public static IReadOnlyList<ImageLayer> ParseLayers(string manifestPayload)
+        public static IEnumerable<ImageLayer> ParseLayers(string manifestPayload)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(manifestPayload);
 
             ImageManifest? manifest = TryDeserialize<ImageManifest>(manifestPayload);
 
-            if (manifest?.Layers.Count is not > 0)
+            if (manifest is null || manifest.Layers.Count.Equals(0))
             {
                 throw new InvalidOperationException("The image manifest does not describe any layer.");
             }
@@ -203,6 +208,25 @@ namespace HoneyGainGatherer.Core.Registry
             {
                 return null;
             }
+        }
+
+        private static bool IsRequestedPlatform(ManifestPlatform? platform, string architecture)
+        {
+            if (platform is null)
+            {
+                return false;
+            }
+
+            bool isLinuxOperatingSystem = string.Equals(
+                platform.OperatingSystem,
+                "linux",
+                StringComparison.OrdinalIgnoreCase);
+            bool isRequestedArchitecture = string.Equals(
+                platform.Architecture,
+                architecture,
+                StringComparison.OrdinalIgnoreCase);
+
+            return isLinuxOperatingSystem && isRequestedArchitecture;
         }
 
         private async Task<string> GetManifestAsync(

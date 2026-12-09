@@ -16,7 +16,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Registry
         private readonly GathererSettings settings = new();
 
         [Test]
-        public void CreateTokenAddress_UsesTheAuthenticationHostAndThePullScope()
+        public void GivenSettings_WhenCreatingTheTokenAddress_ThenTheAuthenticationHostAndPullScopeAreUsed()
         {
             Uri address = RegistryAddressFactory.CreateTokenAddress(settings);
 
@@ -30,7 +30,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Registry
         }
 
         [Test]
-        public void CreateManifestAddress_EncodesTheRepositoryAndTheReference()
+        public void GivenSettings_WhenCreatingAManifestAddress_ThenTheRepositoryAndReferenceAreEncoded()
         {
             Uri address = RegistryAddressFactory.CreateManifestAddress(settings, "latest");
 
@@ -40,7 +40,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Registry
         }
 
         [Test]
-        public void CreateManifestAddress_RetainsADigestReference()
+        public void GivenADigestReference_WhenCreatingAManifestAddress_ThenTheDigestIsRetained()
         {
             const string digest = "sha256:014007779ecbf0be11432dbe2f931257825ab0f00e1c42955c005e939c30d048";
 
@@ -50,7 +50,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Registry
         }
 
         [Test]
-        public void CreateBlobAddress_EncodesTheDigest()
+        public void GivenADigest_WhenCreatingABlobAddress_ThenTheDigestIsEncoded()
         {
             const string digest = "sha256:0d86a64b6c434920fee1f9a78e5c8337096e99466e0ee5ac5a405b9a8ce5d418";
 
@@ -64,7 +64,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Registry
         }
 
         [Test]
-        public void CreateTokenAddress_RejectsAnAbsentConfiguration()
+        public void GivenAbsentSettings_WhenCreatingTheTokenAddress_ThenAnArgumentNullExceptionIsThrown()
             => Assert.That(
                 () => RegistryAddressFactory.CreateTokenAddress(null!),
                 Throws.ArgumentNullException);

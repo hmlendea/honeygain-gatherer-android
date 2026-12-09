@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 namespace HoneyGainGatherer.Core.Runtime
@@ -11,13 +10,12 @@ namespace HoneyGainGatherer.Core.Runtime
         /// <summary>
         /// Gets the arguments of the executable, in order.
         /// </summary>
-        public IList<string> Arguments { get; } = new List<string>();
+        public List<string> Arguments { get; } = [];
 
         /// <summary>
         /// Gets the environment variables of the executable.
         /// </summary>
-        public IDictionary<string, string> EnvironmentVariables { get; }
-            = new Dictionary<string, string>();
+        public Dictionary<string, string> EnvironmentVariables { get; } = [];
 
         /// <summary>
         /// Gets or sets the runtime root that must be entered when the image cannot run directly.

@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 
 using HoneyGainGatherer.Core.Configuration;
 using HoneyGainGatherer.Core.Runtime;
@@ -29,7 +30,7 @@ namespace HoneyGainGatherer.Platform
         /// <exception cref="PlatformNotSupportedException">Thrown when the processor architecture cannot host the image.</exception>
         public static RuntimePlatform CreateRuntimePlatform()
         {
-            string architecture = System.Runtime.InteropServices.RuntimeInformation
+            string architecture = RuntimeInformation
                 .OSArchitecture
                 .ToString()
                 .ToLowerInvariant();

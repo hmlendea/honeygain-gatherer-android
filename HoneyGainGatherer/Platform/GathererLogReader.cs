@@ -19,7 +19,7 @@ namespace HoneyGainGatherer.Platform
         /// <param name="baseDirectory">The private application directory.</param>
         /// <param name="maximumLines">The largest number of lines to return.</param>
         /// <returns>The lines, ordered from the newest to the oldest.</returns>
-        public static IReadOnlyList<string> ReadRecentEntries(string baseDirectory, int maximumLines)
+        public static IEnumerable<string> ReadRecentEntries(string baseDirectory, int maximumLines)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumLines);

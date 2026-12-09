@@ -137,9 +137,12 @@ namespace HoneyGainGatherer.Core.Configuration
             {
                 string json = File.ReadAllText(FilePath);
 
-                return string.IsNullOrWhiteSpace(json)
-                    ? null
-                    : JsonSerializer.Deserialize<GathererSettings>(json, readOptions);
+                if (string.IsNullOrWhiteSpace(json))
+                {
+                    return null;
+                }
+
+                return JsonSerializer.Deserialize<GathererSettings>(json, readOptions);
             }
             catch (JsonException)
             {

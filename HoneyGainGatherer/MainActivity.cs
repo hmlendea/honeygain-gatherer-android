@@ -1,15 +1,24 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 
+using Android;
 using Android.App;
 using Android.Content;
+using Android.Content.PM;
+using Android.Net;
 using Android.OS;
+using Android.Views;
 using Android.Widget;
+using Java.IO;
+using Java.Lang;
 
 using AndroidX.Core.Content;
 
 using HoneyGainGatherer.Core.Configuration;
 using HoneyGainGatherer.Core.Logging;
-using HoneyGainGatherer.Core.Runtime;
+using HoneyGainGatherer.Core.Storage;
 using HoneyGainGatherer.Platform;
 
 namespace HoneyGainGatherer
@@ -22,12 +31,12 @@ namespace HoneyGainGatherer
         MainLauncher = true,
         Exported = true,
         Name = "ro.nucilandia.honeygaingatherer.MainActivity")]
-    public class MainActivity : Activity
+    public sealed class MainActivity : Activity
     {
         private const int PermissionRequestCode = 100;
 
         private ISettingsStore? settingsStore;
-        private BatteryOptimisationHelper? batteryHelper;
+        private IBatteryOptimisationHelper? batteryHelper;
         private TextView? statusLabel;
         private TextView? batteryLabel;
         private TextView? logLabel;
@@ -35,8 +44,8 @@ namespace HoneyGainGatherer
         private TextView? progressLabel;
         private TextView? localImagesLabel;
         private Switch? gatherToggle;
-        private Android.OS.Handler? progressHandler;
-        private Java.Lang.Runnable? progressPoller;
+        private Handler? progressHandler;
+        private Runnable? progressPoller;
 
         /// <inheritdoc/>
         protected override void OnCreate(Bundle? savedInstanceState)
@@ -45,7 +54,7 @@ namespace HoneyGainGatherer
 
             SetContentView(Resource.Layout.activity_main);
 
-            string baseDirectory = FilesDir?.AbsolutePath ?? string.Empty;
+            string baseDirectory = GetBaseDirectory();
 
             settingsStore = GathererPlatform.CreateSettingsStore(baseDirectory);
             batteryHelper = new BatteryOptimisationHelper(this);
@@ -59,7 +68,7 @@ namespace HoneyGainGatherer
             gatherToggle = FindViewById<Switch>(Resource.Id.gatherToggle);
 
             SystemBarPadding.EnableEdgeToEdge(this);
-            SystemBarPadding.ApplyTo(FindViewById<Android.Views.View>(Resource.Id.mainScroll)!);
+            SystemBarPadding.ApplyTo(FindViewById<View>(Resource.Id.mainScroll)!);
 
             BindButtons();
 
@@ -92,10 +101,13 @@ namespace HoneyGainGatherer
                 return;
             }
 
-            progressHandler ??= new Android.OS.Handler(Android.OS.Looper.MainLooper!);
+            if (progressHandler is null)
+            {
+                progressHandler = new Handler(Looper.MainLooper!);
+            }
 
-            Java.Lang.Runnable poller = null!;
-            poller = new Java.Lang.Runnable(() =>
+            Runnable poller = null!;
+            poller = new Runnable(() =>
             {
                 RefreshToggle();
                 RefreshState();
@@ -120,7 +132,7 @@ namespace HoneyGainGatherer
 
         private void RefreshProgress()
         {
-            Core.Logging.GathererProgress progress = GathererProgressState.Current;
+            GathererProgress progress = GathererProgressState.Current;
 
             progressLabel?.Text = progress.Message;
 
@@ -132,23 +144,28 @@ namespace HoneyGainGatherer
             if (progress.Fraction is null)
             {
                 progressBar.Indeterminate = progress.Message.Length > 0;
-                progressBar.Visibility = progress.Message.Length > 0
-                    ? Android.Views.ViewStates.Visible
-                    : Android.Views.ViewStates.Gone;
+                ViewStates visibility = ViewStates.Gone;
+
+                if (progress.Message.Length > 0)
+                {
+                    visibility = ViewStates.Visible;
+                }
+
+                progressBar.Visibility = visibility;
 
                 return;
             }
 
             progressBar.Indeterminate = false;
             progressBar.Progress = (int)Math.Round(progress.Fraction.Value * 100);
-            progressBar.Visibility = Android.Views.ViewStates.Visible;
+            progressBar.Visibility = ViewStates.Visible;
         }
 
         /// <inheritdoc/>
         public override void OnRequestPermissionsResult(
             int requestCode,
             string[] permissions,
-            Android.Content.PM.Permission[] grantResults)
+            Permission[] grantResults)
         {
             base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
 
@@ -178,7 +195,7 @@ namespace HoneyGainGatherer
 
         private void ClearLog()
         {
-            GathererLogReader.Clear(FilesDir?.AbsolutePath ?? string.Empty);
+            GathererLogReader.Clear(GetBaseDirectory());
             RefreshLogLabel();
 
             ShowMessage(GetString(Resource.String.log_cleared));
@@ -225,7 +242,12 @@ namespace HoneyGainGatherer
 
         private void StartGatherer()
         {
-            GathererSettings settings = settingsStore?.Load() ?? new GathererSettings();
+            GathererSettings settings = new();
+
+            if (settingsStore is not null)
+            {
+                settings = settingsStore.Load();
+            }
 
             if (!settings.HasCredentials)
             {
@@ -251,7 +273,7 @@ namespace HoneyGainGatherer
 
         private void OpenDonationPage()
         {
-            Intent intent = new(Intent.ActionView, Android.Net.Uri.Parse(GathererConstants.DonationUrl));
+            Intent intent = new(Intent.ActionView, Uri.Parse(GathererConstants.DonationUrl));
 
             if (intent.ResolveActivity(PackageManager!) is null)
             {
@@ -270,8 +292,12 @@ namespace HoneyGainGatherer
                 return;
             }
 
-            Intent? intent = batteryHelper.CreateExemptionRequestIntent()
-                ?? batteryHelper.CreateSettingsIntent();
+            Intent? intent = batteryHelper.CreateExemptionRequestIntent();
+
+            if (intent is null)
+            {
+                intent = batteryHelper.CreateSettingsIntent();
+            }
 
             if (intent is null)
             {
@@ -284,7 +310,7 @@ namespace HoneyGainGatherer
             {
                 StartActivity(intent);
             }
-            catch (Android.Content.ActivityNotFoundException)
+            catch (ActivityNotFoundException)
             {
                 ShowMessage(GetString(Resource.String.battery_unavailable));
             }
@@ -294,8 +320,14 @@ namespace HoneyGainGatherer
         {
             bool isRunning = GathererForegroundService.IsGathererRunning;
 
-            statusLabel?.Text = GetString(
-                    isRunning ? Resource.String.status_running : Resource.String.status_idle);
+            int statusResource = Resource.String.status_idle;
+
+            if (isRunning)
+            {
+                statusResource = Resource.String.status_running;
+            }
+
+            statusLabel?.Text = GetString(statusResource);
 
             RefreshLocalImages();
             RefreshBatteryLabel();
@@ -309,10 +341,14 @@ namespace HoneyGainGatherer
                 return;
             }
 
-            batteryLabel.Text = GetString(
-                batteryHelper.IsBatteryOptimisationExempt
-                    ? Resource.String.battery_exempt
-                    : Resource.String.battery_restricted);
+            int batteryResource = Resource.String.battery_restricted;
+
+            if (batteryHelper.IsBatteryOptimisationExempt)
+            {
+                batteryResource = Resource.String.battery_exempt;
+            }
+
+            batteryLabel.Text = GetString(batteryResource);
         }
 
         private void RefreshLocalImages()
@@ -322,10 +358,10 @@ namespace HoneyGainGatherer
                 return;
             }
 
-            Core.Storage.GathererPaths paths = new(FilesDir?.AbsolutePath ?? string.Empty);
-            Core.Storage.LocalImageInventory inventory = new(paths);
+            GathererPaths paths = new(GetBaseDirectory());
+            LocalImageInventory inventory = new(paths);
 
-            Core.Storage.LocalImage? image = inventory.GetEffectiveImage();
+            LocalImage? image = inventory.GetEffectiveImage();
 
             if (image is null)
             {
@@ -334,7 +370,7 @@ namespace HoneyGainGatherer
                 return;
             }
 
-            System.Text.StringBuilder builder = new();
+            StringBuilder builder = new();
 
             builder.Append(image.Label);
             builder.Append(" (");
@@ -363,7 +399,7 @@ namespace HoneyGainGatherer
                 unit++;
             }
 
-            return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{size:0.#} {units[unit]}");
+            return string.Create(CultureInfo.InvariantCulture, $"{size:0.#} {units[unit]}");
         }
 
         private void RefreshLogLabel()
@@ -373,10 +409,7 @@ namespace HoneyGainGatherer
                 return;
             }
 
-            System.Collections.Generic.IReadOnlyList<string> entries =
-                GathererLogReader.ReadRecentEntries(
-                    FilesDir?.AbsolutePath ?? string.Empty,
-                    settingsStore?.Load().MaximumLogLines ?? 1);
+            List<string> entries = new(GathererLogReader.ReadRecentEntries(GetBaseDirectory(), GetMaximumLogLines()));
 
             if (entries.Count.Equals(0))
             {
@@ -385,7 +418,7 @@ namespace HoneyGainGatherer
                 return;
             }
 
-            System.Text.StringBuilder builder = new();
+            StringBuilder builder = new();
 
             foreach (string line in entries)
             {
@@ -402,12 +435,41 @@ namespace HoneyGainGatherer
                 return;
             }
 
-            string permission = Android.Manifest.Permission.PostNotifications;
+            string permission = Manifest.Permission.PostNotifications;
 
-            if (ContextCompat.CheckSelfPermission(this, permission) != Android.Content.PM.Permission.Granted)
+            if (ContextCompat.CheckSelfPermission(this, permission) != Permission.Granted)
             {
                 RequestPermissions([permission], PermissionRequestCode);
             }
+        }
+
+        private string GetBaseDirectory()
+        {
+            File? filesDirectory = FilesDir;
+
+            if (filesDirectory is null)
+            {
+                return string.Empty;
+            }
+
+            string? absolutePath = filesDirectory.AbsolutePath;
+
+            if (absolutePath is null)
+            {
+                return string.Empty;
+            }
+
+            return absolutePath;
+        }
+
+        private int GetMaximumLogLines()
+        {
+            if (settingsStore is null)
+            {
+                return 1;
+            }
+
+            return settingsStore.Load().MaximumLogLines;
         }
 
         private void ShowMessage(string message)

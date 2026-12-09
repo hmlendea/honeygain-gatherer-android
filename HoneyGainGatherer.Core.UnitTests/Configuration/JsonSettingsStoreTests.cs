@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 
 using HoneyGainGatherer.Core.Configuration;
@@ -33,7 +32,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Configuration
         }
 
         [Test]
-        public void Load_DoesNotInventADeviceName()
+        public void GivenAFreshStore_WhenLoading_ThenTheDeviceNameIsAbsent()
         {
             JsonSettingsStore store = CreateStore();
 
@@ -43,14 +42,14 @@ namespace HoneyGainGatherer.Core.UnitTests.Configuration
         }
 
         [Test]
-        public void Load_ReturnsThePersistedValues()
+        public void GivenPersistedSettings_WhenLoading_ThenThePersistedValuesAreReturned()
         {
             JsonSettingsStore store = CreateStore();
 
             store.Save(new GathererSettings
             {
                 DeviceName = "honey-gain-box",
-                EmailAddress = "john.doe@dummy-domain.com",
+                EmailAddress = "ilarion.pintilie@nucilandia.ro",
                 Password = "Parola123!",
                 IsAutoStartEnabled = true
             });
@@ -60,18 +59,18 @@ namespace HoneyGainGatherer.Core.UnitTests.Configuration
             Assert.Multiple(() =>
             {
                 Assert.That(settings.DeviceName, Is.EqualTo("honey-gain-box"));
-                Assert.That(settings.EmailAddress, Is.EqualTo("john.doe@dummy-domain.com"));
+                Assert.That(settings.EmailAddress, Is.EqualTo("ilarion.pintilie@nucilandia.ro"));
                 Assert.That(settings.Password, Is.EqualTo("Parola123!"));
                 Assert.That(settings.IsAutoStartEnabled, Is.True);
             });
         }
 
         [Test]
-        public void Load_KeepsTheRegistryDefaultsWhenTheFileOmitsThem()
+        public void GivenAFileWithoutRegistryValues_WhenLoading_ThenTheRegistryDefaultsAreKept()
         {
             File.WriteAllText(
                 Path.Combine(directory, "gatherer-settings.json"),
-                "{ \"deviceName\": \"honey-gain-box\", \"emailAddress\": \"john.doe@dummy-domain.com\" }");
+                "{ \"deviceName\": \"honey-gain-box\", \"emailAddress\": \"ilarion.pintilie@nucilandia.ro\" }");
 
             JsonSettingsStore store = CreateStore();
             GathererSettings settings = store.Load();
@@ -85,7 +84,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Configuration
         }
 
         [Test]
-        public void Load_IgnoresAMalformedFile()
+        public void GivenAMalformedFile_WhenLoading_ThenTheDefaultsApply()
         {
             File.WriteAllText(Path.Combine(directory, "gatherer-settings.json"), "{ not json");
 
@@ -96,7 +95,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Configuration
         }
 
         [Test]
-        public void HasCredentials_RequiresTheDeviceNameTheAddressAndThePassword()
+        public void GivenAnIncompleteAccount_WhenCheckingCredentials_ThenCredentialsAreAbsent()
         {
             GathererSettings settings = new()
             {

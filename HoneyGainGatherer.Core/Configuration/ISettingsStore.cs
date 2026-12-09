@@ -1,5 +1,3 @@
-using System;
-
 namespace HoneyGainGatherer.Core.Configuration
 {
     /// <summary>
@@ -10,18 +8,18 @@ namespace HoneyGainGatherer.Core.Configuration
         /// <summary>
         /// Gets the path of the persisted settings file.
         /// </summary>
-        string FilePath { get; }
+        public string FilePath { get; }
 
         /// <summary>
         /// Loads the persisted settings.
         /// </summary>
         /// <returns>The effective settings.</returns>
-        GathererSettings Load();
+        public GathererSettings Load();
 
         /// <summary>
         /// Persists the settings.
         /// </summary>
         /// <param name="settings">The settings to persist.</param>
-        void Save(GathererSettings settings);
+        public void Save(GathererSettings settings);
     }
 }

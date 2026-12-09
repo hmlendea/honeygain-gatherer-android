@@ -1,5 +1,3 @@
-using System;
-
 using HoneyGainGatherer.Core.Runtime;
 
 namespace HoneyGainGatherer.Core.Service

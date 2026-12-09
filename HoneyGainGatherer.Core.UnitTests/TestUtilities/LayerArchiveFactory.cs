@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.Formats.Tar;
 using System.IO;
 using System.IO.Compression;
@@ -17,7 +15,7 @@ namespace HoneyGainGatherer.Core.UnitTests.TestUtilities
         /// </summary>
         /// <param name="entries">The entries of the layer.</param>
         /// <returns>The compressed layer.</returns>
-        public static byte[] CreateGzipLayer(params (string Name, string Content)[] entries)
+        public static byte[] CreateGzipLayer(params LayerEntry[] entries)
         {
             byte[] archive = CreateLayer(entries);
 
@@ -36,20 +34,20 @@ namespace HoneyGainGatherer.Core.UnitTests.TestUtilities
         /// </summary>
         /// <param name="entries">The entries of the layer.</param>
         /// <returns>The layer.</returns>
-        public static byte[] CreateLayer(params (string Name, string Content)[] entries)
+        public static byte[] CreateLayer(params LayerEntry[] entries)
         {
             using MemoryStream stream = new();
 
             using (TarWriter writer = new(stream, TarEntryFormat.Pax, true))
             {
-                foreach ((string name, string content) in entries)
+                foreach (LayerEntry entry in entries)
                 {
-                    PaxTarEntry entry = new(TarEntryType.RegularFile, name)
+                    PaxTarEntry tarEntry = new(TarEntryType.RegularFile, entry.Name)
                     {
-                        DataStream = new MemoryStream(Encoding.UTF8.GetBytes(content))
+                        DataStream = new MemoryStream(Encoding.UTF8.GetBytes(entry.Content))
                     };
 
-                    writer.WriteEntry(entry);
+                    writer.WriteEntry(tarEntry);
                 }
             }
 
@@ -81,7 +79,7 @@ namespace HoneyGainGatherer.Core.UnitTests.TestUtilities
         /// </summary>
         /// <param name="layers">The layers of the manifest.</param>
         /// <returns>The manifest payload.</returns>
-        public static string CreatePlatformManifest(params (string Digest, long Size)[] layers)
+        public static string CreatePlatformManifest(params LayerDescriptor[] layers)
         {
             StringBuilder builder = new();
 

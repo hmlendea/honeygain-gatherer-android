@@ -1,8 +1,12 @@
 using System;
 
+using Android.App;
 using Android.Views;
 
+using AndroidX.Core.Graphics;
 using AndroidX.Core.View;
+
+using JavaObject = Java.Lang.Object;
 
 namespace HoneyGainGatherer.Platform
 {
@@ -15,7 +19,7 @@ namespace HoneyGainGatherer.Platform
         /// Draws the window edge to edge so that the insets of the system bars are reported to the content.
         /// </summary>
         /// <param name="activity">The activity whose window is adjusted.</param>
-        public static void EnableEdgeToEdge(Android.App.Activity activity)
+        public static void EnableEdgeToEdge(Activity activity)
         {
             ArgumentNullException.ThrowIfNull(activity);
 
@@ -47,7 +51,7 @@ namespace HoneyGainGatherer.Platform
             int initialLeft,
             int initialTop,
             int initialRight,
-            int initialBottom) : Java.Lang.Object, IOnApplyWindowInsetsListener
+            int initialBottom) : JavaObject, IOnApplyWindowInsetsListener
         {
             private readonly View root = root;
             private readonly int initialLeft = initialLeft;
@@ -62,7 +66,7 @@ namespace HoneyGainGatherer.Platform
                     return null!;
                 }
 
-                AndroidX.Core.Graphics.Insets systemBars = insets.GetInsets(
+                Insets systemBars = insets.GetInsets(
                     WindowInsetsCompat.Type.SystemBars() | WindowInsetsCompat.Type.DisplayCutout());
                 int keyboardBottom = insets.GetInsets(WindowInsetsCompat.Type.Ime()).Bottom;
 

@@ -9,28 +9,6 @@ using System.Threading.Tasks;
 namespace HoneyGainGatherer.Core.Storage
 {
     /// <summary>
-    /// Extracts a compressed image layer into the runtime root.
-    /// </summary>
-    public interface IImageExtractor
-    {
-        /// <summary>
-        /// Extracts one layer into the runtime root.
-        /// </summary>
-        /// <param name="layerStream">The stream over the layer, positioned at its start.</param>
-        /// <param name="compressedSize">The size of the layer as stored in the registry, in bytes.</param>
-        /// <param name="isGzipCompressed">Whether the layer is compressed with gzip.</param>
-        /// <param name="runtimeRoot">The directory that receives the layer contents.</param>
-        /// <param name="cancellationToken">The token that cancels the extraction.</param>
-        /// <returns>The number of bytes that the layer extracted to.</returns>
-        Task<long> ExtractLayerAsync(
-            Stream layerStream,
-            long compressedSize,
-            bool isGzipCompressed,
-            string runtimeRoot,
-            CancellationToken cancellationToken);
-    }
-
-    /// <summary>
     /// Extracts compressed image layers into the runtime root with bounds on the size and the entry count.
     /// </summary>
     public sealed class ImageExtractor : IImageExtractor
@@ -89,9 +67,7 @@ namespace HoneyGainGatherer.Core.Storage
 
             string canonicalRoot = Path.GetFullPath(runtimeRoot);
 
-            using Stream contentStream = isGzipCompressed
-                ? new GZipStream(layerStream, CompressionMode.Decompress, false)
-                : layerStream;
+            using Stream contentStream = OpenContentStream(layerStream, isGzipCompressed);
 
             long extractedBytes = 0;
             int entryCount = 0;
@@ -131,6 +107,16 @@ namespace HoneyGainGatherer.Core.Storage
             return extractedBytes;
         }
 
+        private static Stream OpenContentStream(Stream layerStream, bool isGzipCompressed)
+        {
+            if (isGzipCompressed)
+            {
+                return new GZipStream(layerStream, CompressionMode.Decompress, false);
+            }
+
+            return layerStream;
+        }
+
         private static void ExtractEntry(TarEntry entry, string canonicalRoot)
         {
             string? entryName = entry.Name;
@@ -141,6 +127,8 @@ namespace HoneyGainGatherer.Core.Storage
             }
 
             string destination = ResolveDestination(canonicalRoot, entryName);
+
+            string containingDirectory = GetContainingDirectory(destination, canonicalRoot);
 
             switch (entry.EntryType)
             {
@@ -156,17 +144,29 @@ namespace HoneyGainGatherer.Core.Storage
                     break;
 
                 case TarEntryType.HardLink:
-                    CreateHardLink(entry.LinkName, canonicalRoot, destination);
+                    CreateHardLink(entry.LinkName, canonicalRoot, destination, containingDirectory);
                     break;
 
                 case TarEntryType.SymbolicLink:
-                    CreateSymbolicLink(canonicalRoot, destination, entry.LinkName);
+                    CreateSymbolicLink(canonicalRoot, destination, containingDirectory, entry.LinkName);
                     break;
 
                 default:
-                    ExtractRegularFile(entry, destination);
+                    ExtractRegularFile(entry, destination, containingDirectory);
                     break;
             }
+        }
+
+        private static string GetContainingDirectory(string destination, string fallbackDirectory)
+        {
+            string? containingDirectory = Path.GetDirectoryName(destination);
+
+            if (containingDirectory is null)
+            {
+                return fallbackDirectory;
+            }
+
+            return containingDirectory;
         }
 
         private static string ResolveDestination(string canonicalRoot, string entryName)
@@ -174,22 +174,32 @@ namespace HoneyGainGatherer.Core.Storage
             string normalizedPath = entryName.Replace('\\', '/').TrimStart('/');
             string candidate = Path.GetFullPath(Path.Combine(canonicalRoot, normalizedPath));
 
-            return IsWithinRoot(canonicalRoot, candidate)
-                ? candidate
-                : throw new InvalidOperationException("The image layer contains an entry that escapes the runtime root.");
+            if (!IsWithinRoot(canonicalRoot, candidate))
+            {
+                throw new InvalidOperationException("The image layer contains an entry that escapes the runtime root.");
+            }
+
+            return candidate;
         }
 
         private static bool IsWithinRoot(string canonicalRoot, string candidate)
         {
-            string rootPrefix = canonicalRoot.EndsWith(Path.DirectorySeparatorChar)
-                ? canonicalRoot
-                : string.Concat(canonicalRoot, Path.DirectorySeparatorChar);
+            string rootPrefix = string.Concat(canonicalRoot, Path.DirectorySeparatorChar);
+
+            if (canonicalRoot.EndsWith(Path.DirectorySeparatorChar))
+            {
+                rootPrefix = canonicalRoot;
+            }
 
             return string.Equals(candidate, canonicalRoot, StringComparison.Ordinal) ||
                 candidate.StartsWith(rootPrefix, StringComparison.Ordinal);
         }
 
-        private static void CreateHardLink(string? linkName, string canonicalRoot, string destination)
+        private static void CreateHardLink(
+            string? linkName,
+            string canonicalRoot,
+            string destination,
+            string containingDirectory)
         {
             if (string.IsNullOrWhiteSpace(linkName))
             {
@@ -203,13 +213,17 @@ namespace HoneyGainGatherer.Core.Storage
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(destination) ?? canonicalRoot);
+            Directory.CreateDirectory(containingDirectory);
             File.Copy(source, destination, true);
         }
 
-        private static void CreateSymbolicLink(string canonicalRoot, string destination, string? linkName)
+        private static void CreateSymbolicLink(
+            string canonicalRoot,
+            string destination,
+            string containingDirectory,
+            string? linkName)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(destination) ?? canonicalRoot);
+            Directory.CreateDirectory(containingDirectory);
 
             if (string.IsNullOrWhiteSpace(linkName) ||
                 File.Exists(destination) ||
@@ -222,8 +236,7 @@ namespace HoneyGainGatherer.Core.Storage
             // absolute path resolves inside it. Relative targets are validated against the root.
             if (!linkName.StartsWith('/'))
             {
-                string linkTarget = Path.GetFullPath(
-                    Path.Combine(Path.GetDirectoryName(destination) ?? canonicalRoot, linkName));
+                string linkTarget = Path.GetFullPath(Path.Combine(containingDirectory, linkName));
 
                 if (!IsWithinRoot(canonicalRoot, linkTarget))
                 {
@@ -234,9 +247,12 @@ namespace HoneyGainGatherer.Core.Storage
             File.CreateSymbolicLink(destination, linkName);
         }
 
-        private static void ExtractRegularFile(TarEntry entry, string destination)
+        private static void ExtractRegularFile(
+            TarEntry entry,
+            string destination,
+            string containingDirectory)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(destination) ?? destination);
+            Directory.CreateDirectory(containingDirectory);
 
             if (File.Exists(destination))
             {
@@ -275,9 +291,14 @@ namespace HoneyGainGatherer.Core.Storage
         }
 
         private static UnixFileMode DefaultModeFor(UnixFileMode mode)
-            => (mode & ExecutableFileMode).Equals(UnixFileMode.None)
-                ? RegularFileMode
-                : ExecutableFileMode;
+        {
+            if ((mode & ExecutableFileMode).Equals(UnixFileMode.None))
+            {
+                return RegularFileMode;
+            }
+
+            return ExecutableFileMode;
+        }
 
         /// <summary>
         /// Formats the extraction limits for diagnostics.

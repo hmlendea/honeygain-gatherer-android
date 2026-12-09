@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 
 using HoneyGainGatherer.Core.Storage;
@@ -14,9 +13,10 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
     public sealed class GathererPathsTests
     {
         [Test]
-        public void GetImageDirectory_UsesThePlatformAndTheDigest()
+        public void GivenAPlatformAndDigest_WhenBuildingTheImageDirectory_ThenBothAreEncodedInTheName()
         {
-            GathererPaths paths = new("/data/app");
+            string baseDirectory = Path.Combine(Path.GetTempPath(), "app");
+            GathererPaths paths = new(baseDirectory);
 
             string directory = paths.GetImageDirectory(
                 "linux-arm64",
@@ -24,24 +24,30 @@ namespace HoneyGainGatherer.Core.UnitTests.Storage
 
             Assert.That(
                 directory,
-                Is.EqualTo(
-                    "/data/app/images/linux-arm64-014007779ecbf0be11432dbe2f931257825ab0f00e1c42955c005e939c30d048"));
+                Is.EqualTo(Path.Combine(
+                    baseDirectory,
+                    "images",
+                    "linux-arm64-014007779ecbf0be11432dbe2f931257825ab0f00e1c42955c005e939c30d048")));
         }
 
         [Test]
-        public void CreateImageDirectoryName_ReplacesTheDigestPrefix()
+        public void GivenADigest_WhenBuildingTheImageDirectoryName_ThenThePrefixIsReplaced()
             => Assert.That(
                 GathererPaths.CreateImageDirectoryName("linux-amd64", "sha256:abcdef"),
                 Is.EqualTo("linux-amd64-abcdef"));
 
         [Test]
-        public void GetRuntimeRoot_PlacesTheRootInsideTheImageDirectory()
-            => Assert.That(
-                GathererPaths.GetRuntimeRoot("/data/app/images/linux-arm64-abc"),
-                Is.EqualTo(Path.Combine("/data/app/images/linux-arm64-abc", "rootfs")));
+        public void GivenAnImageDirectory_WhenResolvingTheRuntimeRoot_ThenItIsPlacedInsideTheImageDirectory()
+        {
+            string imageDirectory = Path.Combine(Path.GetTempPath(), "linux-arm64-abc");
+
+            Assert.That(
+                GathererPaths.GetRuntimeRoot(imageDirectory),
+                Is.EqualTo(Path.Combine(imageDirectory, "rootfs")));
+        }
 
         [Test]
-        public void EnsureCreated_CreatesTheImagesAndLogsDirectories()
+        public void GivenAFreshBaseDirectory_WhenEnsuringTheDirectories_ThenTheImagesAndLogsDirectoriesExist()
         {
             string baseDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
 

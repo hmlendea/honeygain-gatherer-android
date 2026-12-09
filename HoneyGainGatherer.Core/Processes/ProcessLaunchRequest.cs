@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 namespace HoneyGainGatherer.Core.Processes
@@ -21,12 +20,11 @@ namespace HoneyGainGatherer.Core.Processes
         /// <summary>
         /// Gets the arguments that the process receives, in order.
         /// </summary>
-        public IList<string> Arguments { get; } = new List<string>();
+        public List<string> Arguments { get; } = [];
 
         /// <summary>
         /// Gets the environment variables that the process receives.
         /// </summary>
-        public IDictionary<string, string> EnvironmentVariables { get; }
-            = new Dictionary<string, string>();
+        public Dictionary<string, string> EnvironmentVariables { get; } = [];
     }
 }

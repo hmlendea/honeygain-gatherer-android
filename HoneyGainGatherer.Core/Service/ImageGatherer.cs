@@ -20,11 +20,11 @@ namespace HoneyGainGatherer.Core.Service
     /// </summary>
     public sealed class ImageGatherer : IImageGatherer
     {
-        private readonly RegistryClient registryClient;
+        private readonly IRegistryClient registryClient;
         private readonly IImageExtractor extractor;
         private readonly IRuntimeExecutor runtimeExecutor;
         private readonly IGathererLog log;
-        private readonly GathererPaths paths;
+        private readonly IGathererPaths paths;
         private readonly RuntimePlatform platform;
         private readonly TimeSpan startupWindow;
 
@@ -39,11 +39,11 @@ namespace HoneyGainGatherer.Core.Service
         /// <param name="platform">The platform of the device.</param>
         /// <param name="startupWindow">The time during which an immediate failure of the image is detected.</param>
         public ImageGatherer(
-            RegistryClient registryClient,
+            IRegistryClient registryClient,
             IImageExtractor extractor,
             IRuntimeExecutor runtimeExecutor,
             IGathererLog log,
-            GathererPaths paths,
+            IGathererPaths paths,
             RuntimePlatform platform,
             TimeSpan startupWindow)
         {
@@ -78,7 +78,6 @@ namespace HoneyGainGatherer.Core.Service
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"Resolving {settings.ImageRepository}:{settings.ImageTag} for {platform.CreateLabel()}."),
-                null,
                 new LogInfo(GathererLogInfoKey.Repository, settings.ImageRepository),
                 new LogInfo(GathererLogInfoKey.Tag, settings.ImageTag),
                 new LogInfo(GathererLogInfoKey.Platform, platform.CreateLabel()));
@@ -124,7 +123,7 @@ namespace HoneyGainGatherer.Core.Service
                     1);
             }
 
-            (string message, IRuntimeExecution? execution) = StartImage(settings, runtimeRoot);
+            ImageStartResult startResult = StartImage(settings, imageDirectory);
 
             PersistCurrentImage(imageDirectory);
             RemoveSupersededImages(imageDirectory);
@@ -133,8 +132,8 @@ namespace HoneyGainGatherer.Core.Service
                 manifest.Digest,
                 isUpdate,
                 extractedBytes,
-                message,
-                execution);
+                startResult.Message,
+                startResult.Execution);
         }
 
         private async Task<long> ExtractImageAsync(
@@ -145,7 +144,7 @@ namespace HoneyGainGatherer.Core.Service
             string runtimeRoot,
             CancellationToken cancellationToken)
         {
-            IReadOnlyList<ImageLayer> layers = RegistryClient.ParseLayers(manifest.Payload);
+            List<ImageLayer> layers = new(RegistryClient.ParseLayers(manifest.Payload));
 
             log.ReportProgress(
                 GathererOperation.ImageDownload,
@@ -162,8 +161,7 @@ namespace HoneyGainGatherer.Core.Service
 
             foreach (ImageLayer layer in layers)
             {
-                if (LayerMediaTypeExtensions.IsUncompressedTar(layer.MediaType) ||
-                    LayerMediaTypeExtensions.IsGzipCompressed(layer.MediaType))
+                if (IsExtractableLayer(layer))
                 {
                     totalLayerBytes += layer.Size;
                 }
@@ -175,12 +173,7 @@ namespace HoneyGainGatherer.Core.Service
 
                 cancellationToken.ThrowIfCancellationRequested();
 
-                if (LayerMediaTypeExtensions.IsUncompressedTar(layer.MediaType) ||
-                    LayerMediaTypeExtensions.IsGzipCompressed(layer.MediaType))
-                {
-                    // Run layers - all other media types are skipped.
-                }
-                else
+                if (!IsExtractableLayer(layer))
                 {
                     continue;
                 }
@@ -223,13 +216,24 @@ namespace HoneyGainGatherer.Core.Service
         }
 
         private static double ComputeFraction(long done, long total)
-            => total <= 0 ? 0 : Math.Clamp((double)done / total, 0, 1);
-
-        private (string Message, IRuntimeExecution? Execution) StartImage(
-            GathererSettings settings,
-            string runtimeRoot)
         {
-            RuntimeLaunchPlan plan = RuntimePlanBuilder.Build(Path.GetDirectoryName(runtimeRoot)!);
+            if (total <= 0)
+            {
+                return 0;
+            }
+
+            return Math.Clamp((double)done / total, 0, 1);
+        }
+
+        private static bool IsExtractableLayer(ImageLayer layer)
+            => LayerMediaTypeExtensions.IsUncompressedTar(layer.MediaType) ||
+                LayerMediaTypeExtensions.IsGzipCompressed(layer.MediaType);
+
+        private ImageStartResult StartImage(
+            GathererSettings settings,
+            string imageDirectory)
+        {
+            RuntimeLaunchPlan plan = RuntimePlanBuilder.Build(imageDirectory);
 
             RuntimePlanBuilder.ApplyCredentials(plan, settings);
 
@@ -237,8 +241,7 @@ namespace HoneyGainGatherer.Core.Service
                 GathererOperation.ImageExecution,
                 string.Create(
                     CultureInfo.InvariantCulture,
-                    $"Running the image through {runtimeExecutor.Description}."),
-                null);
+                    $"Running the image through {runtimeExecutor.Description}."));
 
             IRuntimeExecution execution = runtimeExecutor.Start(plan);
 
@@ -251,10 +254,10 @@ namespace HoneyGainGatherer.Core.Service
                 log.WriteWarning(GathererOperation.ImageExecution, failure);
                 execution.Dispose();
 
-                return (failure, null);
+                return new ImageStartResult(failure, null);
             }
 
-            return ("The image is running.", execution);
+            return new ImageStartResult("The image is running.", execution);
         }
 
         private void PersistCurrentImage(string imageDirectory)

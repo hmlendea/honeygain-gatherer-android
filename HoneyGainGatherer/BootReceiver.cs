@@ -1,8 +1,7 @@
-using System;
-
 using Android.App;
 using Android.Content;
 using Android.OS;
+using Java.IO;
 
 using HoneyGainGatherer.Core.Configuration;
 using HoneyGainGatherer.Platform;
@@ -23,7 +22,7 @@ namespace HoneyGainGatherer
             "android.intent.action.QUICKBOOT_POWERON"
         ],
         Priority = 1000)]
-    public class BootReceiver : BroadcastReceiver
+    public sealed class BootReceiver : BroadcastReceiver
     {
         /// <inheritdoc/>
         public override void OnReceive(Context? context, Intent? intent)
@@ -33,7 +32,7 @@ namespace HoneyGainGatherer
                 return;
             }
 
-            string baseDirectory = context.FilesDir?.AbsolutePath ?? string.Empty;
+            string baseDirectory = GetBaseDirectory(context);
             ISettingsStore store = GathererPlatform.CreateSettingsStore(baseDirectory);
             GathererSettings settings = store.Load();
 
@@ -53,6 +52,25 @@ namespace HoneyGainGatherer
             {
                 context.StartService(serviceIntent);
             }
+        }
+
+        private static string GetBaseDirectory(Context context)
+        {
+            File? filesDirectory = context.FilesDir;
+
+            if (filesDirectory is null)
+            {
+                return string.Empty;
+            }
+
+            string? absolutePath = filesDirectory.AbsolutePath;
+
+            if (absolutePath is null)
+            {
+                return string.Empty;
+            }
+
+            return absolutePath;
         }
     }
 }

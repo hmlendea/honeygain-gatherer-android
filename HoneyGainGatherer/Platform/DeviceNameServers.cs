@@ -14,7 +14,7 @@ namespace HoneyGainGatherer.Platform
         /// Gets the name servers of the active network, in the order that the system reports them.
         /// </summary>
         /// <returns>The IPv4 and IPv6 name servers, or the public resolvers when none are available.</returns>
-        public static IReadOnlyList<string> GetAddresses()
+        public static IEnumerable<string> GetAddresses()
         {
             List<string> addresses = [];
 

@@ -4,8 +4,6 @@ using System.Diagnostics;
 
 using HoneyGainGatherer.Core.Processes;
 
-using DiagnosticsProcess = System.Diagnostics.Process;
-
 namespace HoneyGainGatherer.Platform
 {
     /// <summary>
@@ -25,7 +23,7 @@ namespace HoneyGainGatherer.Platform
 
             ProcessStartInfo startInfo = CreateStartInfo(request);
 
-            DiagnosticsProcess process = new()
+            Process process = new()
             {
                 StartInfo = startInfo,
                 EnableRaisingEvents = true

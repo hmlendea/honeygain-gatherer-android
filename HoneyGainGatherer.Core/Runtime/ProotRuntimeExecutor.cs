@@ -17,7 +17,7 @@ namespace HoneyGainGatherer.Core.Runtime
         private readonly string prootPath;
         private readonly string prootLoaderPath;
         private readonly string prootTemporaryDirectory;
-        private readonly IReadOnlyList<string> nameServers;
+        private readonly IEnumerable<string> nameServers;
 
         /// <summary>
         /// Initialises a new instance of the <see cref="ProotRuntimeExecutor"/> class.
@@ -34,7 +34,7 @@ namespace HoneyGainGatherer.Core.Runtime
             string prootPath,
             string prootLoaderPath,
             string prootTemporaryDirectory,
-            IReadOnlyList<string> nameServers)
+            IEnumerable<string> nameServers)
         {
             ArgumentNullException.ThrowIfNull(processLauncher);
             ArgumentNullException.ThrowIfNull(log);
@@ -65,7 +65,7 @@ namespace HoneyGainGatherer.Core.Runtime
             ProcessLaunchRequest request = new()
             {
                 ExecutablePath = prootPath,
-                WorkingDirectory = Path.GetDirectoryName(prootPath) ?? string.Empty
+                WorkingDirectory = GetProotDirectory()
             };
 
             foreach (KeyValuePair<string, string> variable in plan.EnvironmentVariables)
@@ -102,5 +102,17 @@ namespace HoneyGainGatherer.Core.Runtime
 
         private void OnOutputLineProduced(object? sender, ProcessOutputLine line)
             => log.WriteRuntimeOutput(GathererOperation.ImageExecution, line.Text);
+
+        private string GetProotDirectory()
+        {
+            string? prootDirectory = Path.GetDirectoryName(prootPath);
+
+            if (prootDirectory is null)
+            {
+                return string.Empty;
+            }
+
+            return prootDirectory;
+        }
     }
 }

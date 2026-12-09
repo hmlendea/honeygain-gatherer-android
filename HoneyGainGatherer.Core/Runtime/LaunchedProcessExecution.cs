@@ -1,5 +1,4 @@
 using System;
-using System.Threading;
 
 using HoneyGainGatherer.Core.Processes;
 
@@ -9,12 +8,22 @@ namespace HoneyGainGatherer.Core.Runtime
     /// Wraps a launched process as a running instance of the image.
     /// </summary>
     /// <param name="process">The process that runs the image.</param>
-    public sealed class LaunchedProcessExecution(ILaunchedProcess process) : IRuntimeExecution
+    public sealed class LaunchedProcessExecution : IRuntimeExecution
     {
-        private readonly ILaunchedProcess process = process
-            ?? throw new ArgumentNullException(nameof(process));
+        private readonly ILaunchedProcess process;
 
         private bool isDisposed;
+
+        /// <summary>
+        /// Initialises a new instance of the <see cref="LaunchedProcessExecution"/> class.
+        /// </summary>
+        /// <param name="process">The process that runs the image.</param>
+        public LaunchedProcessExecution(ILaunchedProcess process)
+        {
+            ArgumentNullException.ThrowIfNull(process);
+
+            this.process = process;
+        }
 
         /// <inheritdoc/>
         public event EventHandler<ProcessOutputLine>? OutputLineProduced

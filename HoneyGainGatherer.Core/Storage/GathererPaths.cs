@@ -8,14 +8,28 @@ namespace HoneyGainGatherer.Core.Storage
     /// Resolves the directories in which the gatherer stores images and logs.
     /// </summary>
     /// <param name="baseDirectory">The private application directory that holds every artefact of the gatherer.</param>
-    public sealed class GathererPaths(string baseDirectory)
+    public sealed class GathererPaths : IGathererPaths
     {
         private const string CurrentImagePointerFileName = "current-image";
+
+        private readonly string baseDirectory;
+
+        /// <summary>
+        /// Initialises a new instance of the <see cref="GathererPaths"/> class.
+        /// </summary>
+        /// <param name="baseDirectory">The private application directory.</param>
+        public GathererPaths(string baseDirectory)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
+
+            this.baseDirectory = baseDirectory;
+        }
 
         /// <summary>
         /// Gets the directory that holds the downloaded images.
         /// </summary>
-        public string ImagesDirectory => Path.Combine(baseDirectory, "images");
+        public string ImagesDirectory
+            => Path.Combine(baseDirectory, "images");
 
         /// <summary>
         /// Gets the directory that holds the log files.

@@ -1,7 +1,5 @@
 using System;
-using System.Threading;
-
-using DiagnosticsProcess = System.Diagnostics.Process;
+using System.Diagnostics;
 
 namespace HoneyGainGatherer.Core.Processes
 {
@@ -10,14 +8,14 @@ namespace HoneyGainGatherer.Core.Processes
     /// </summary>
     public sealed class SystemProcess : ILaunchedProcess
     {
-        private readonly DiagnosticsProcess process;
+        private readonly Process process;
         private bool isDisposed;
 
         /// <summary>
         /// Initialises a new instance of the <see cref="SystemProcess"/> class.
         /// </summary>
         /// <param name="process">The process to wrap.</param>
-        public SystemProcess(DiagnosticsProcess process)
+        public SystemProcess(Process process)
         {
             ArgumentNullException.ThrowIfNull(process);
 
@@ -53,7 +51,12 @@ namespace HoneyGainGatherer.Core.Processes
             {
                 try
                 {
-                    return process.HasExited ? process.ExitCode : int.MinValue;
+                    if (process.HasExited)
+                    {
+                        return process.ExitCode;
+                    }
+
+                    return int.MinValue;
                 }
                 catch (InvalidOperationException)
                 {
@@ -110,7 +113,7 @@ namespace HoneyGainGatherer.Core.Processes
             process.Dispose();
         }
 
-        private void OnOutputDataReceived(object sender, System.Diagnostics.DataReceivedEventArgs arguments)
+        private void OnOutputDataReceived(object sender, DataReceivedEventArgs arguments)
         {
             if (arguments.Data is null)
             {
@@ -120,7 +123,7 @@ namespace HoneyGainGatherer.Core.Processes
             OutputLineProduced?.Invoke(this, new ProcessOutputLine(arguments.Data));
         }
 
-        private void OnErrorDataReceived(object sender, System.Diagnostics.DataReceivedEventArgs arguments)
+        private void OnErrorDataReceived(object sender, DataReceivedEventArgs arguments)
         {
             if (arguments.Data is null)
             {

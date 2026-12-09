@@ -166,6 +166,8 @@ dotnet build HoneyGainGatherer/HoneyGainGatherer.csproj -f net10.0-android
 
 ```bash
 dotnet test HoneyGainGatherer.Core.UnitTests/HoneyGainGatherer.Core.UnitTests.csproj
+dotnet test HoneyGainGatherer.Core.IntegrationTests/HoneyGainGatherer.Core.IntegrationTests.csproj
+dotnet test HoneyGainGatherer.ArchitectureTests/HoneyGainGatherer.ArchitectureTests.csproj
 ```
 
 ### Run
@@ -178,7 +180,7 @@ dotnet build HoneyGainGatherer/HoneyGainGatherer.csproj -f net10.0-android -t:In
 
 | Workflow | Purpose | What it does |
 |----------|---------|--------------|
-| [.NET](https://github.com/hmlendea/honeygain-gatherer-android/blob/master/.github/workflows/dotnet.yml) | Continuous integration | Restores, builds, and tests the platform-independent project on every push and pull request to `master`. |
+| [.NET](https://github.com/hmlendea/honeygain-gatherer-android/blob/master/.github/workflows/dotnet.yml) | Continuous integration | Restores, builds, and tests the core unit, integration, and architecture-test projects on every push and pull request to `master`. |
 | [GitHub Release](https://github.com/hmlendea/honeygain-gatherer-android/blob/master/.github/workflows/github-release.yml) | Release delivery | Builds the release artefacts through the shared release script and publishes the APK as a release asset when a release is published. |
 
 ## 🗂️ Project Structure
@@ -188,6 +190,8 @@ dotnet build HoneyGainGatherer/HoneyGainGatherer.csproj -f net10.0-android -t:In
 | `HoneyGainGatherer.Core` | Class library (`net10.0`) | Platform-independent gatherer: settings, registry client, extraction, launch planning, logging. |
 | `HoneyGainGatherer` | Android application (`net10.0-android`) | Android host: screens, foreground service, proot launch, battery exemption, process launcher. |
 | `HoneyGainGatherer.Core.UnitTests` | Test project (`net10.0`) | Unit tests for the platform-independent gatherer. |
+| `HoneyGainGatherer.Core.IntegrationTests` | Integration-test project (`net10.0`) | Deterministic integration and end-to-end tests for persistence, registry access, extraction, runtime planning, logging, retries, and the complete core pipeline. |
+| `HoneyGainGatherer.ArchitectureTests` | Architecture-test project (`net10.0`) | ArchUnit.NET and Roslyn fitness tests for C# architecture, source conventions, project configuration, security, and test structure. |
 
 ## 🏗️ Architecture
 

@@ -32,11 +32,14 @@ jobs:
       with:
         dotnet-version: ${{ steps.dotnet.outputs.version }}.x
 
+    - name: Install the Android workload
+      run: dotnet workload install android
+
     - name: Restore dependencies
-      run: dotnet restore HoneyGainGatherer.Core.UnitTests/HoneyGainGatherer.Core.UnitTests.csproj
+      run: dotnet restore
 
     - name: Build
-      run: dotnet build HoneyGainGatherer.Core/HoneyGainGatherer.Core.csproj --no-restore
+      run: dotnet build --no-restore
 
     - name: Test
-      run: dotnet test HoneyGainGatherer.Core.UnitTests/HoneyGainGatherer.Core.UnitTests.csproj --no-build --verbosity normal
+      run: dotnet test --no-build --verbosity normal

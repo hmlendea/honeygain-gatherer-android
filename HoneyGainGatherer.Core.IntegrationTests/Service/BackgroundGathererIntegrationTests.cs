@@ -25,7 +25,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
         public void SetUp() => log = new RecordingGathererLog();
 
         [Test]
-        public void GivenAFailedRun_WhenTheLoopRuns_ThenTheRetryIsScheduledAndTheLoopRepeats()
+        public async Task GivenAFailedRun_WhenTheLoopRuns_ThenTheRetryIsScheduledAndTheLoopRepeats()
         {
             SequenceImageGatherer gatherer = new(
                 CreateFailedReport(),
@@ -33,11 +33,9 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
             RecordingGathererLog loopLog = new();
             BackgroundGatherer background = new(gatherer, loopLog, TimeSpan.FromMilliseconds(1));
 
-            CancellationTokenSource cancellationSource = new();
+            using CancellationTokenSource cancellationSource = new();
 
-            Assert.That(
-                () => RunUntilCancelledAsync(background, cancellationSource, 2),
-                Throws.Nothing);
+            await RunUntilCancelledAsync(background, cancellationSource).ConfigureAwait(false);
 
             Assert.Multiple(() =>
             {
@@ -128,20 +126,21 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
         }
 
         [Test]
-        public void GivenAFailedRun_WhenTheLoopRuns_ThenTheFailureMessageIsReported()
+        public async Task GivenAFailedRun_WhenTheLoopRuns_ThenTheFailureMessageIsReported()
         {
             SequenceImageGatherer gatherer = new(CreateFailedReport(), CreateFailedReport());
             RecordingGathererLog loopLog = new();
             BackgroundGatherer background = new(gatherer, loopLog, TimeSpan.FromMilliseconds(1));
 
-            CancellationTokenSource cancellationSource = new();
+            using CancellationTokenSource cancellationSource = new();
 
-            Assert.That(() => RunUntilCancelledAsync(background, cancellationSource, 2), Throws.Nothing);
+            await RunUntilCancelledAsync(background, cancellationSource).ConfigureAwait(false);
+
             Assert.That(loopLog.Entries.Any(entry => entry.Message.Contains("failed", StringComparison.OrdinalIgnoreCase)), Is.True);
         }
 
         [Test]
-        public void GivenAProgressSubscriber_WhenTheLoopReports_ThenTheSubscriberReceivesEveryReport()
+        public async Task GivenAProgressSubscriber_WhenTheLoopReports_ThenTheSubscriberReceivesEveryReport()
         {
             int progressCount = 0;
             log.ProgressChanged += (sender, progress) => progressCount++;
@@ -149,15 +148,15 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
             SequenceImageGatherer gatherer = new(CreateFailedReport(), CreateFailedReport());
             BackgroundGatherer background = new(gatherer, log, TimeSpan.FromMilliseconds(1));
 
-            CancellationTokenSource cancellationSource = new();
+            using CancellationTokenSource cancellationSource = new();
 
-            RunUntilCancelledAsync(background, cancellationSource, 2);
+            await RunUntilCancelledAsync(background, cancellationSource).ConfigureAwait(false);
 
             Assert.That(progressCount, Is.GreaterThan(0));
         }
 
         [Test]
-        public void GivenAnAlreadyCancelledToken_WhenTheLoopStarts_ThenNothingRuns()
+        public async Task GivenAnAlreadyCancelledToken_WhenTheLoopStarts_ThenNothingRuns()
         {
             SequenceImageGatherer gatherer = new(CreateFailedReport());
             BackgroundGatherer background = new(gatherer, log, TimeSpan.FromMilliseconds(1));
@@ -165,9 +164,8 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
             using CancellationTokenSource cancellationSource = new();
             cancellationSource.Cancel();
 
-            Assert.That(
-                () => background.RunContinuouslyAsync(ValidSettings, cancellationSource.Token),
-                Throws.Nothing);
+            await background.RunContinuouslyAsync(ValidSettings, cancellationSource.Token).ConfigureAwait(false);
+
             Assert.That(gatherer.CallCount, Is.Zero);
         }
 
@@ -205,18 +203,17 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
 
         private static async Task RunUntilCancelledAsync(
             BackgroundGatherer background,
-            CancellationTokenSource cancellationSource,
-            int expectedCalls)
+            CancellationTokenSource cancellationSource)
         {
             Task loop = background.RunContinuouslyAsync(ValidSettings, cancellationSource.Token);
 
             while (loop.IsCompleted is false)
             {
-                await Task.Delay(2);
+                await Task.Delay(2).ConfigureAwait(false);
                 cancellationSource.Cancel();
             }
 
-            await loop;
+            await loop.ConfigureAwait(false);
         }
 
         private GathererRunReport CreateFailedReport()

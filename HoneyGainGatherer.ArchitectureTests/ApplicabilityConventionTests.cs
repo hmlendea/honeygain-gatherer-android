@@ -41,16 +41,13 @@ namespace HoneyGainGatherer.ArchitectureTests
         }
 
         [Test]
-        public void GivenProductionSources_WhenCheckingIntegrationTests_ThenTheProjectDeclaresNone()
+        public void GivenProductionProjects_WhenCheckingIntegrationTests_ThenIntegrationTestsAreInTheirDedicatedProject()
         {
             string[] integrationProjects = ArchitectureResources.GetPaths(ArchitectureResources.ProjectFilePrefix)
                 .Where(path => path.EndsWith("IntegrationTests.csproj", StringComparison.Ordinal))
                 .ToArray();
 
-            Assert.That(
-                integrationProjects,
-                Is.Empty,
-                "The integration-testing conventions are marked inapplicable: the device host is verified manually.");
+            Assert.That(integrationProjects, Is.EqualTo(["HoneyGainGatherer.Core.IntegrationTests/HoneyGainGatherer.Core.IntegrationTests.csproj"]));
         }
 
         [Test]

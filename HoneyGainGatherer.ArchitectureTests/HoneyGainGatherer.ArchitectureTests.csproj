@@ -33,6 +33,9 @@
     <EmbeddedResource Include="..\HoneyGainGatherer.Core.UnitTests\**\*.cs" Exclude="..\HoneyGainGatherer.Core.UnitTests\bin\**\*;..\HoneyGainGatherer.Core.UnitTests\obj\**\*">
       <LogicalName>UnitTestSources/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainGatherer.Core.IntegrationTests\**\*.cs" Exclude="..\HoneyGainGatherer.Core.IntegrationTests\bin\**\*;..\HoneyGainGatherer.Core.IntegrationTests\obj\**\*">
+      <LogicalName>IntegrationTestSources/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="..\HoneyGainGatherer.slnx">
       <LogicalName>ProjectFiles/HoneyGainGatherer.slnx</LogicalName>
     </EmbeddedResource>
@@ -44,6 +47,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="..\HoneyGainGatherer.Core.UnitTests\HoneyGainGatherer.Core.UnitTests.csproj">
       <LogicalName>ProjectFiles/HoneyGainGatherer.Core.UnitTests/HoneyGainGatherer.Core.UnitTests.csproj</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainGatherer.Core.IntegrationTests\HoneyGainGatherer.Core.IntegrationTests.csproj">
+      <LogicalName>ProjectFiles/HoneyGainGatherer.Core.IntegrationTests/HoneyGainGatherer.Core.IntegrationTests.csproj</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="..\HoneyGainGatherer.ArchitectureTests\HoneyGainGatherer.ArchitectureTests.csproj">
       <LogicalName>ProjectFiles/HoneyGainGatherer.ArchitectureTests/HoneyGainGatherer.ArchitectureTests.csproj</LogicalName>

@@ -31,6 +31,19 @@ namespace HoneyGainGatherer.ArchitectureTests
             Assert.That(GetProperty(project, "Nullable"), Is.EqualTo("enable"), $"{projectPath}: nullable must be enabled.");
         }
 
+        [TestCase("HoneyGainGatherer.Core.IntegrationTests/HoneyGainGatherer.Core.IntegrationTests.csproj")]
+        public void GivenIntegrationTestProjects_WhenLoaded_ThenTheRequiredIntegrationFlagsAreDeclared(string projectPath)
+        {
+            XDocument project = LoadProject(projectPath);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(GetProperty(project, "IsTestProject"), Is.EqualTo("true"));
+                Assert.That(GetProperty(project, "ExcludeFromCodeCoverage"), Is.EqualTo("true"));
+                Assert.That(GetProperty(project, "IsPackable"), Is.EqualTo("false"));
+            });
+        }
+
         [TestCaseSource(nameof(ProjectPaths))]
         public void GivenProjects_WhenLoaded_ThenPackageReferencesAreAlphabetical(string projectPath)
         {
@@ -51,6 +64,7 @@ namespace HoneyGainGatherer.ArchitectureTests
                 "HoneyGainGatherer/HoneyGainGatherer.csproj",
                 "HoneyGainGatherer.Core/HoneyGainGatherer.Core.csproj",
                 "HoneyGainGatherer.Core.UnitTests/HoneyGainGatherer.Core.UnitTests.csproj",
+                "HoneyGainGatherer.Core.IntegrationTests/HoneyGainGatherer.Core.IntegrationTests.csproj",
                 "HoneyGainGatherer.ArchitectureTests/HoneyGainGatherer.ArchitectureTests.csproj"
             ]));
         }

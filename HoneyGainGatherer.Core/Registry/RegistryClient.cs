@@ -65,13 +65,15 @@ namespace HoneyGainGatherer.Core.Registry
                 .ReadAsStringAsync(cancellationToken)
                 .ConfigureAwait(false);
 
-            Dictionary<string, JsonElement>? values = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(
-                payload,
-                manifestReadOptions);
+            Dictionary<string, JsonElement>? values = TryDeserialize<Dictionary<string, JsonElement>>(payload);
 
             if (values is null ||
-                !values.TryGetValue(AccessTokenJsonPropertyName, out JsonElement tokenElement) ||
-                tokenElement.ValueKind != JsonValueKind.String)
+                !values.TryGetValue(AccessTokenJsonPropertyName, out JsonElement tokenElement))
+            {
+                throw new InvalidOperationException("The registry did not return an access token.");
+            }
+
+            if (tokenElement.ValueKind != JsonValueKind.String)
             {
                 throw new InvalidOperationException("The registry did not return an access token.");
             }

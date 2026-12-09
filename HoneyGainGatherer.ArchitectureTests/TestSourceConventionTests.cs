@@ -16,6 +16,115 @@ namespace HoneyGainGatherer.ArchitectureTests
     [TestFixture]
     public sealed class TestSourceConventionTests
     {
+        private static IEnumerable<string> IntegrationTestSources
+            => ArchitectureResources.GetPaths("IntegrationTestSources/");
+
+        [Test]
+        public void GivenIntegrationTestSources_WhenChecked_ThenTheyUseNUnitAndDoNotUseXunit()
+        {
+            IEnumerable<string> sources = IntegrationTestSources.ToArray();
+
+            Assert.That(sources, Is.Not.Empty, "No integration-test sources were embedded.");
+
+            foreach (string source in sources)
+            {
+                SyntaxNode root = CSharpSyntaxTree.ParseText(ArchitectureResources.Read("IntegrationTestSources/", source)).GetRoot();
+                string[] xunitImports = root.DescendantNodes().OfType<UsingDirectiveSyntax>()
+                    .Select(GetDirectiveName)
+                    .Where(name => name.StartsWith("Xunit", StringComparison.Ordinal))
+                    .ToArray();
+
+                Assert.That(xunitImports, Is.Empty, $"{source}: xunit is forbidden in integration tests.");
+            }
+        }
+
+        [Test]
+        public void GivenIntegrationTestSources_WhenChecked_ThenMethodsUseTheGivenWhenThenName()
+        {
+            foreach (string source in IntegrationTestSources)
+            {
+                MethodDeclarationSyntax[] invalidNames = CSharpSyntaxTree.ParseText(ArchitectureResources.Read("IntegrationTestSources/", source))
+                    .GetRoot()
+                    .DescendantNodes()
+                    .OfType<MethodDeclarationSyntax>()
+                    .Where(method => method.AttributeLists.SelectMany(list => list.Attributes).Any(attribute => attribute.Name.ToString() is "Test" or "TestCase"))
+                    .Where(method => !method.Identifier.ValueText.StartsWith("Given", StringComparison.Ordinal) ||
+                        !method.Identifier.ValueText.Contains("_When", StringComparison.Ordinal) ||
+                        !method.Identifier.ValueText.Contains("_Then", StringComparison.Ordinal))
+                    .ToArray();
+
+                Assert.That(invalidNames, Is.Empty, $"{source}: integration tests need Given_When_Then names.");
+            }
+        }
+
+        [Test]
+        public void GivenIntegrationTestSources_WhenChecked_ThenTheyDoNotUseReflectionOrLocalServices()
+        {
+            string[] forbidden = ["System.Reflection", "localhost", "127.0.0.1", "Environment.MachineName", "Environment.UserName", "Environment.GetEnvironmentVariable"];
+
+            foreach (string source in IntegrationTestSources)
+            {
+                string content = ArchitectureResources.Read("IntegrationTestSources/", source);
+
+                Assert.That(forbidden.Where(content.Contains).ToArray(), Is.Empty, $"{source}: integration tests must be deterministic and machine independent.");
+            }
+        }
+
+        [Test]
+        public void GivenIntegrationTestSources_WhenChecked_ThenFixturesUseTheNUnitFixtureAttribute()
+        {
+            foreach (string source in IntegrationTestSources)
+            {
+                ClassDeclarationSyntax[] fixtures = CSharpSyntaxTree.ParseText(ArchitectureResources.Read("IntegrationTestSources/", source))
+                    .GetRoot()
+                    .DescendantNodes()
+                    .OfType<ClassDeclarationSyntax>()
+                    .Where(type => type.Identifier.ValueText.EndsWith("Tests", StringComparison.Ordinal))
+                    .ToArray();
+
+                foreach (ClassDeclarationSyntax fixture in fixtures)
+                {
+                    Assert.That(
+                        fixture.AttributeLists.SelectMany(list => list.Attributes).Any(attribute => attribute.Name.ToString() == "TestFixture"),
+                        Is.True,
+                        $"{source}: fixture '{fixture.Identifier.ValueText}' needs [TestFixture].");
+                }
+            }
+        }
+
+        [Test]
+        public void GivenIntegrationTestSources_WhenChecked_ThenEveryFileContainsARealTemporaryResource()
+        {
+            string[] fixtures = IntegrationTestSources
+                .Where(source => source.Contains("Storage/", StringComparison.Ordinal) ||
+                    source.Contains("EndToEnd", StringComparison.Ordinal) ||
+                    source.Contains("Configuration/JsonSettingsStore", StringComparison.Ordinal))
+                .ToArray();
+
+            Assert.That(fixtures, Is.Not.Empty, "No integration-test fixtures were embedded.");
+
+            foreach (string source in fixtures)
+            {
+                string content = ArchitectureResources.Read("IntegrationTestSources/", source);
+
+                Assert.That(content.Contains("TemporaryDirectory", StringComparison.Ordinal), Is.True, $"{source}: integration tests must isolate resources.");
+            }
+        }
+
+        [Test]
+        public void GivenIntegrationTestSources_WhenChecked_ThenExternalNetworkDependenciesAreStubbed()
+        {
+            foreach (string source in IntegrationTestSources)
+            {
+                string content = ArchitectureResources.Read("IntegrationTestSources/", source);
+
+                if (content.Contains("HttpClient", StringComparison.Ordinal))
+                {
+                    Assert.That(content.Contains("Handler", StringComparison.Ordinal), Is.True, $"{source}: HTTP integration tests must use a deterministic handler.");
+                }
+            }
+        }
+
         [Test]
         public void GivenUnitTestSources_WhenChecked_ThenFixturesUseNUnitAndGivenWhenThenNames()
         {

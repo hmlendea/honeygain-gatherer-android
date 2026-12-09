@@ -22,6 +22,7 @@
     <AndroidStoreUncompressedFileExtensions>.so</AndroidStoreUncompressedFileExtensions>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="NuciLog" Version="1.2.5" />
     <PackageReference Include="NuciWeb.HTTP" Version="1.7.2" />
     <PackageReference Include="Xamarin.AndroidX.Core" Version="1.15.0.1" />
   </ItemGroup>

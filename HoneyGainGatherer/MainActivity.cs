@@ -97,6 +97,8 @@ namespace HoneyGainGatherer
             Java.Lang.Runnable poller = null!;
             poller = new Java.Lang.Runnable(() =>
             {
+                RefreshToggle();
+                RefreshState();
                 RefreshProgress();
                 progressHandler?.PostDelayed(poller, 500);
             });
@@ -120,10 +122,7 @@ namespace HoneyGainGatherer
         {
             Core.Logging.GathererProgress progress = GathererProgressState.Current;
 
-            if (progressLabel is not null)
-            {
-                progressLabel.Text = progress.Message;
-            }
+            progressLabel?.Text = progress.Message;
 
             if (progressBar is null)
             {
@@ -166,30 +165,15 @@ namespace HoneyGainGatherer
             Button? donateButton = FindViewById<Button>(Resource.Id.donateButton);
             Button? clearLogButton = FindViewById<Button>(Resource.Id.clearLogButton);
 
-            if (gatherToggle is not null)
-            {
-                gatherToggle.CheckedChange += OnToggleCheckedChange;
-            }
+            gatherToggle?.CheckedChange += OnToggleCheckedChange;
 
-            if (settingsButton is not null)
-            {
-                settingsButton.Click += (sender, arguments) => OpenSettings();
-            }
+            settingsButton?.Click += (sender, arguments) => OpenSettings();
 
-            if (batteryButton is not null)
-            {
-                batteryButton.Click += (sender, arguments) => RequestBatteryExemption();
-            }
+            batteryButton?.Click += (sender, arguments) => RequestBatteryExemption();
 
-            if (donateButton is not null)
-            {
-                donateButton.Click += (sender, arguments) => OpenDonationPage();
-            }
+            donateButton?.Click += (sender, arguments) => OpenDonationPage();
 
-            if (clearLogButton is not null)
-            {
-                clearLogButton.Click += (sender, arguments) => ClearLog();
-            }
+            clearLogButton?.Click += (sender, arguments) => ClearLog();
         }
 
         private void ClearLog()
@@ -310,11 +294,8 @@ namespace HoneyGainGatherer
         {
             bool isRunning = GathererForegroundService.IsGathererRunning;
 
-            if (statusLabel is not null)
-            {
-                statusLabel.Text = GetString(
+            statusLabel?.Text = GetString(
                     isRunning ? Resource.String.status_running : Resource.String.status_idle);
-            }
 
             RefreshLocalImages();
             RefreshBatteryLabel();
@@ -392,7 +373,7 @@ namespace HoneyGainGatherer
                 return;
             }
 
-            System.Collections.Generic.IReadOnlyList<GathererLogEntry> entries =
+            System.Collections.Generic.IReadOnlyList<string> entries =
                 GathererLogReader.ReadRecentEntries(
                     FilesDir?.AbsolutePath ?? string.Empty,
                     settingsStore?.Load().MaximumLogLines ?? 1);
@@ -406,9 +387,9 @@ namespace HoneyGainGatherer
 
             System.Text.StringBuilder builder = new();
 
-            foreach (GathererLogEntry entry in entries)
+            foreach (string line in entries)
             {
-                builder.AppendLine(entry.Message);
+                builder.AppendLine(line);
             }
 
             logLabel.Text = builder.ToString().TrimEnd();

@@ -14,6 +14,9 @@ using HoneyGainGatherer.Core.Runtime;
 using HoneyGainGatherer.Core.Service;
 using HoneyGainGatherer.Core.Storage;
 
+using NuciLog;
+using NuciLog.Configuration;
+using NuciLog.Core;
 using NuciWeb.HTTP;
 
 namespace HoneyGainGatherer.Platform
@@ -54,7 +57,19 @@ namespace HoneyGainGatherer.Platform
             this.baseDirectory = baseDirectory;
 
             paths = new GathererPaths(baseDirectory);
-            log = new GathererLog(paths.LogsDirectory);
+
+            NuciLoggerSettings loggerSettings = new()
+            {
+                IsFileOutputEnabled = true,
+                IsWriteFailureTolerated = true,
+                LogFilePath = Path.Combine(paths.LogsDirectory, "gatherer.log"),
+                MaximumRetainedLogFiles = 7,
+                MinimumLevel = LogLevel.Info
+            };
+
+            NuciLogger loggerInstance = new(loggerSettings);
+            loggerInstance.SetSourceContext<AndroidGathererRuntime>();
+            log = new GathererLog(loggerInstance);
             log.ProgressChanged += (sender, progress) => GathererProgressState.Set(progress);
 
             httpClient = HttpClientCreator.Create();
@@ -131,7 +146,7 @@ namespace HoneyGainGatherer.Platform
         {
             ArgumentNullException.ThrowIfNull(exception);
 
-            log.WriteError(exception.Message);
+            log.WriteError(GathererOperation.Gatherer, "The gatherer failed.", exception);
             Android.Util.Log.Error(GathererConstants.LogTag, exception.ToString());
         }
 
@@ -139,7 +154,7 @@ namespace HoneyGainGatherer.Platform
         public void Dispose()
         {
             httpClient.Dispose();
-            log.WriteInfo("The gatherer stopped.");
+            log.WriteInfo(GathererOperation.Gatherer, "The gatherer stopped.");
         }
     }
 }

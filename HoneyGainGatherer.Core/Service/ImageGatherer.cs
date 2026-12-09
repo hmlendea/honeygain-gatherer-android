@@ -11,6 +11,8 @@ using HoneyGainGatherer.Core.Registry;
 using HoneyGainGatherer.Core.Runtime;
 using HoneyGainGatherer.Core.Storage;
 
+using NuciLog.Core;
+
 namespace HoneyGainGatherer.Core.Service
 {
     /// <summary>
@@ -72,10 +74,14 @@ namespace HoneyGainGatherer.Core.Service
             paths.EnsureCreated();
 
             log.ReportProgress(
+                GathererOperation.ImageResolution,
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"Resolving {settings.ImageRepository}:{settings.ImageTag} for {platform.CreateLabel()}."),
-                null);
+                null,
+                new LogInfo(GathererLogInfoKey.Repository, settings.ImageRepository),
+                new LogInfo(GathererLogInfoKey.Tag, settings.ImageTag),
+                new LogInfo(GathererLogInfoKey.Platform, platform.CreateLabel()));
 
             string accessToken = await registryClient
                 .RequestAccessTokenAsync(settings, cancellationToken)
@@ -86,10 +92,12 @@ namespace HoneyGainGatherer.Core.Service
                 .ConfigureAwait(false);
 
             log.ReportProgress(
+                GathererOperation.ImageResolution,
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"The latest image digest is {manifest.Digest}."),
-                0);
+                0,
+                new LogInfo(GathererLogInfoKey.Digest, manifest.Digest));
 
             string imageDirectory = paths.GetImageDirectory(platform.CreateLabel(), manifest.Digest);
             string runtimeRoot = GathererPaths.GetRuntimeRoot(imageDirectory);
@@ -110,7 +118,10 @@ namespace HoneyGainGatherer.Core.Service
             }
             else
             {
-                log.ReportProgress("The image of the latest digest is already extracted, so the download was skipped.", 1);
+                log.ReportProgress(
+                    GathererOperation.ImageDownload,
+                    "The image of the latest digest is already extracted, so the download was skipped.",
+                    1);
             }
 
             (string message, IRuntimeExecution? execution) = StartImage(settings, runtimeRoot);
@@ -137,10 +148,12 @@ namespace HoneyGainGatherer.Core.Service
             IReadOnlyList<ImageLayer> layers = RegistryClient.ParseLayers(manifest.Payload);
 
             log.ReportProgress(
+                GathererOperation.ImageDownload,
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"Extracting {layers.Count} layers into the new image directory."),
-                0);
+                0,
+                new LogInfo(GathererLogInfoKey.LayerCount, layers.Count));
 
             Directory.CreateDirectory(imageDirectory);
 
@@ -175,10 +188,14 @@ namespace HoneyGainGatherer.Core.Service
                 long downloadedBefore = extractedBytes;
 
                 log.ReportProgress(
+                    GathererOperation.ImageDownload,
                     string.Create(
                         CultureInfo.InvariantCulture,
                         $"Downloading layer {index + 1} of {layers.Count} ({layer.Digest})."),
-                    ComputeFraction(downloadedBefore, totalLayerBytes));
+                    ComputeFraction(downloadedBefore, totalLayerBytes),
+                    new LogInfo(GathererLogInfoKey.LayerNumber, index + 1),
+                    new LogInfo(GathererLogInfoKey.LayerCount, layers.Count),
+                    new LogInfo(GathererLogInfoKey.Reference, layer.Digest));
 
                 await using Stream layerStream = await registryClient
                     .OpenLayerAsync(settings, accessToken, layer.Digest, cancellationToken)
@@ -195,10 +212,12 @@ namespace HoneyGainGatherer.Core.Service
             }
 
             log.ReportProgress(
+                GathererOperation.ImageDownload,
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"The image extracted to {extractedBytes} bytes."),
-                1);
+                1,
+                new LogInfo(GathererLogInfoKey.ByteCount, extractedBytes));
 
             return extractedBytes;
         }
@@ -215,6 +234,7 @@ namespace HoneyGainGatherer.Core.Service
             RuntimePlanBuilder.ApplyCredentials(plan, settings);
 
             log.ReportProgress(
+                GathererOperation.ImageExecution,
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"Running the image through {runtimeExecutor.Description}."),
@@ -228,7 +248,7 @@ namespace HoneyGainGatherer.Core.Service
                     CultureInfo.InvariantCulture,
                     $"The image exited during start-up with code {execution.ExitCode}.");
 
-                log.WriteWarning(failure);
+                log.WriteWarning(GathererOperation.ImageExecution, failure);
                 execution.Dispose();
 
                 return (failure, null);
@@ -243,13 +263,11 @@ namespace HoneyGainGatherer.Core.Service
             {
                 File.WriteAllText(paths.CurrentImagePointerPath, imageDirectory);
             }
-            catch (IOException)
+            catch (Exception exception) when (
+                exception is IOException ||
+                exception is UnauthorizedAccessException)
             {
-                log.WriteWarning("The active image directory could not be recorded.");
-            }
-            catch (UnauthorizedAccessException)
-            {
-                log.WriteWarning("The active image directory could not be recorded.");
+                log.WriteWarning(GathererOperation.ImageRetention, "The active image directory could not be recorded.");
             }
         }
 
@@ -264,9 +282,12 @@ namespace HoneyGainGatherer.Core.Service
                 return;
             }
 
-            log.WriteInfo(string.Create(
-                CultureInfo.InvariantCulture,
-                $"Removed {removed} superseded image version(s), so only the latest one is kept."));
+            log.WriteInfo(
+                GathererOperation.ImageRetention,
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"Removed {removed} superseded image version(s), so only the latest one is kept."),
+                new LogInfo(GathererLogInfoKey.RemovedCount, removed));
         }
     }
 }

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-using HoneyGainGatherer.Core.Logging;
 using HoneyGainGatherer.Core.Storage;
 
 namespace HoneyGainGatherer.Platform
@@ -19,8 +18,8 @@ namespace HoneyGainGatherer.Platform
         /// </summary>
         /// <param name="baseDirectory">The private application directory.</param>
         /// <param name="maximumLines">The largest number of lines to return.</param>
-        /// <returns>The lines, ordered from the oldest to the newest.</returns>
-        public static IReadOnlyList<GathererLogEntry> ReadRecentEntries(string baseDirectory, int maximumLines)
+        /// <returns>The lines, ordered from the newest to the oldest.</returns>
+        public static IReadOnlyList<string> ReadRecentEntries(string baseDirectory, int maximumLines)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumLines);
@@ -37,7 +36,7 @@ namespace HoneyGainGatherer.Platform
             {
                 string[] lines = File.ReadAllLines(path);
                 int startIndex = Math.Max(0, lines.Length - maximumLines);
-                List<GathererLogEntry> entries = new(lines.Length - startIndex);
+                List<string> entries = new(lines.Length - startIndex);
 
                 for (int index = lines.Length - 1; index >= startIndex; index--)
                 {
@@ -48,7 +47,7 @@ namespace HoneyGainGatherer.Platform
                         continue;
                     }
 
-                    entries.Add(new GathererLogEntry(DateTimeOffset.Now, GathererLogLevel.Info, line));
+                    entries.Add(line);
                 }
 
                 return entries;

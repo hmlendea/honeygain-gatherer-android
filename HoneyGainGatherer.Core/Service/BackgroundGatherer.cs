@@ -6,6 +6,8 @@ using HoneyGainGatherer.Core.Configuration;
 using HoneyGainGatherer.Core.Logging;
 using HoneyGainGatherer.Core.Runtime;
 
+using NuciLog.Core;
+
 namespace HoneyGainGatherer.Core.Service
 {
     /// <summary>
@@ -56,15 +58,21 @@ namespace HoneyGainGatherer.Core.Service
 
                 // A running image reports a complete, determinate step so that the interface stops
                 // indicating an indeterminate start-up; a failed one stays indeterminate until the retry.
-                log.ReportProgress(report.Message, report.Execution is null ? null : 1d);
+                log.ReportProgress(
+                    GathererOperation.Gatherer,
+                    report.Message,
+                    report.Execution is null ? null : 1d,
+                    new LogInfo(GathererLogInfoKey.Digest, report.ImageDigest));
 
                 if (report.Execution is null)
                 {
                     log.ReportProgress(
+                        GathererOperation.Gatherer,
                         string.Create(
                             System.Globalization.CultureInfo.InvariantCulture,
                             $"{report.Message} Retrying in {retryInterval.TotalMinutes} minutes."),
-                        null);
+                        null,
+                        new LogInfo(GathererLogInfoKey.RetryMinutes, retryInterval.TotalMinutes));
 
                     await DelayOrCancel(retryInterval, cancellationToken).ConfigureAwait(false);
 
@@ -84,10 +92,13 @@ namespace HoneyGainGatherer.Core.Service
                 }
 
                 log.ReportProgress(
+                    GathererOperation.Gatherer,
                     string.Create(
                         System.Globalization.CultureInfo.InvariantCulture,
                         $"The image exited with code {report.Execution.ExitCode}. Restarting in {retryInterval.TotalMinutes} minutes."),
-                    null);
+                    null,
+                    new LogInfo(GathererLogInfoKey.ExitCode, report.Execution.ExitCode),
+                    new LogInfo(GathererLogInfoKey.RetryMinutes, retryInterval.TotalMinutes));
 
                 await DelayOrCancel(retryInterval, cancellationToken).ConfigureAwait(false);
             }

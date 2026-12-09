@@ -88,7 +88,9 @@ namespace HoneyGainGatherer.Core.Runtime
                 request.Arguments.Add(argument);
             }
 
-            log.WriteInfo("Starting the image through proot, the user-space chroot.");
+            log.WriteInfo(
+                GathererOperation.ImageExecution,
+                "Starting the image through proot, the user-space chroot.");
 
             ILaunchedProcess process = processLauncher.Start(request);
             LaunchedProcessExecution execution = new(process);
@@ -99,6 +101,6 @@ namespace HoneyGainGatherer.Core.Runtime
         }
 
         private void OnOutputLineProduced(object? sender, ProcessOutputLine line)
-            => log.WriteRuntimeOutput(line.Text);
+            => log.WriteRuntimeOutput(GathererOperation.ImageExecution, line.Text);
     }
 }

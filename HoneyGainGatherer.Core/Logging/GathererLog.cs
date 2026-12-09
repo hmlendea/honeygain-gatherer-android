@@ -1,102 +1,80 @@
 using System;
-using System.IO;
-using System.Text;
+
+using NuciLog.Core;
 
 namespace HoneyGainGatherer.Core.Logging
 {
     /// <summary>
-    /// Appends the log lines of the gatherer to a bounded log file and publishes their progress.
+    /// Records the lines of the gatherer through a NuciLog logger and publishes their progress.
     /// </summary>
     public sealed class GathererLog : IGathererLog
     {
-        private const string LogFileName = "gatherer.log";
-        private const long MaximumLogFileBytes = 1048576;
-        private const string RuntimePrefix = "runtime";
-
-        private readonly object syncRoot = new();
-        private readonly string logDirectory;
+        private readonly ILogger logger;
 
         /// <summary>
         /// Initialises a new instance of the <see cref="GathererLog"/> class.
         /// </summary>
-        /// <param name="logDirectory">The directory that receives the log file.</param>
-        public GathererLog(string logDirectory)
+        /// <param name="logger">The NuciLog logger that receives the records.</param>
+        public GathererLog(ILogger logger)
         {
-            ArgumentException.ThrowIfNullOrWhiteSpace(logDirectory);
+            ArgumentNullException.ThrowIfNull(logger);
 
-            this.logDirectory = logDirectory;
+            this.logger = logger;
         }
 
         /// <inheritdoc/>
         public event EventHandler<GathererProgress>? ProgressChanged;
 
         /// <inheritdoc/>
-        public void WriteInfo(string message) => Write(GathererLogLevel.Info, message);
+        public void WriteInfo(GathererOperation operation, string message, params LogInfo[] details)
+            => logger.Info(operation, message, details);
 
         /// <inheritdoc/>
-        public void WriteWarning(string message) => Write(GathererLogLevel.Warning, message);
+        public void WriteWarning(GathererOperation operation, string message, params LogInfo[] details)
+            => logger.Warn(operation, message, details);
 
         /// <inheritdoc/>
-        public void WriteError(string message) => Write(GathererLogLevel.Error, message);
-
-        /// <inheritdoc/>
-        public void WriteRuntimeOutput(string message) => Write(GathererLogLevel.Info, message, RuntimePrefix);
-
-        /// <inheritdoc/>
-        public void ReportProgress(string message, double? fraction = null)
+        public void WriteError(
+            GathererOperation operation,
+            string message,
+            Exception? exception = null,
+            params LogInfo[] details)
         {
-            GathererProgress progress = new(
-                message,
-                fraction is null ? null : Math.Clamp(fraction.Value, 0, 1));
+            if (exception is null)
+            {
+                logger.Error(operation, message, details);
 
-            Write(GathererLogLevel.Info, message);
+                return;
+            }
 
-            ProgressChanged?.Invoke(this, progress);
+            logger.Error(operation, message, exception, details);
         }
 
-        private void Write(GathererLogLevel level, string message, string? prefix = null)
+        /// <inheritdoc/>
+        public void WriteRuntimeOutput(GathererOperation operation, string message)
         {
             if (string.IsNullOrWhiteSpace(message))
             {
                 return;
             }
 
-            string sanitisedMessage = message.ReplaceLineEndings(" ").Trim();
-
-            GathererLogEntry entry = new(
-                DateTimeOffset.Now,
-                level,
-                string.IsNullOrWhiteSpace(prefix) ? sanitisedMessage : $"[{prefix}] {sanitisedMessage}");
-
-            lock (syncRoot)
-            {
-                AppendToFile(entry);
-            }
+            logger.Info(operation, message);
         }
 
-        private void AppendToFile(GathererLogEntry entry)
+        /// <inheritdoc/>
+        public void ReportProgress(
+            GathererOperation operation,
+            string message,
+            double? fraction = null,
+            params LogInfo[] details)
         {
-            try
-            {
-                Directory.CreateDirectory(logDirectory);
+            GathererProgress progress = new(
+                message,
+                fraction is null ? null : Math.Clamp(fraction.Value, 0, 1));
 
-                string path = Path.Combine(logDirectory, LogFileName);
+            WriteInfo(operation, message, details);
 
-                if (File.Exists(path) && new FileInfo(path).Length > MaximumLogFileBytes)
-                {
-                    File.Move(path, string.Concat(path, ".old"), true);
-                }
-
-                File.AppendAllText(path, string.Concat(entry, Environment.NewLine), Encoding.UTF8);
-            }
-            catch (IOException)
-            {
-                // Logging must never interrupt the gatherer, so a failed append is ignored.
-            }
-            catch (UnauthorizedAccessException)
-            {
-                // Logging must never interrupt the gatherer, so a failed append is ignored.
-            }
+            ProgressChanged?.Invoke(this, progress);
         }
     }
 }

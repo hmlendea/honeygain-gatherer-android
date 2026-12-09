@@ -11,7 +11,7 @@ An Android application that downloads the latest `honeygain/honeygain` image fro
 - [How It Works](#how-it-works)
 - [Capabilities](#capabilities)
 - [Usage](#usage)
-- [Execution Modes](#execution-modes)
+- [Execution Mode](#execution-mode)
 - [System Requirements](#system-requirements)
 - [Installation](#installation)
 - [Configuration](#configuration)
@@ -57,6 +57,7 @@ Images are stored per digest, so a run whose digest matches the extracted image 
 - **Battery exemption** — requests the exemption that a permanently running gatherer requires.
 - **Activity log** — the recent progress, the download steps, and the output of the image are shown on the main screen and retained in a log file.
 - **Single stored image** — only the latest image version is kept; when a new digest is extracted the previous version is removed automatically, and the main screen reports the size and completeness of the one image.
+- **Romanian language** — the interface is available in English and Romanian, and follows the language of the device; on Android 13 and newer the per-application language can also be selected in the system settings.
 
 ## 🚀 Usage
 

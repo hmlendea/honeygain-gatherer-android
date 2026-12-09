@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">HoneyGain Gatherer</string>
+  <string name="status_idle">Inactiv</string>
+  <string name="status_running">În execuție</string>
+  <string name="local_images_title">Imagine stocată</string>
+  <string name="local_images_empty">Nu a fost descărcată încă nicio imagine.</string>
+  <string name="local_images_incomplete">incompletă</string>
+  <string name="settings_action">Setări</string>
+  <string name="gather_action_off">Colectează acum</string>
+  <string name="gather_action_on">Colectează acum</string>
+  <string name="gather">Colector</string>
+  <string name="settings_title">Setări</string>
+  <string name="device_name_label">Numele dispozitivului (obligatoriu)</string>
+  <string name="device_name_hint">Numele acestui dispozitiv în HoneyGain, de exemplu my-android</string>
+  <string name="email_label">E-mail</string>
+  <string name="email_hint">Adresa de e-mail a contului HoneyGain</string>
+  <string name="password_label">Parolă</string>
+  <string name="password_hint">Parola contului HoneyGain</string>
+  <string name="autostart_label">Pornește colectarea la pornirea dispozitivului</string>
+  <string name="retry_interval_label">Interval de reluare (minute)</string>
+  <string name="retry_interval_hint">De exemplu 10</string>
+  <string name="save_settings">Salvează setările</string>
+  <string name="settings_saved">Setările au fost salvate.</string>
+  <string name="settings_invalid">Introduceți numele dispozitivului, o adresă de e-mail validă, o parolă și un interval de reluare.</string>
+  <string name="credentials_missing">Sunt necesare numele dispozitivului, adresa de e-mail și parola.</string>
+  <string name="donate">&#9829; Donează</string>
+  <string name="donate_page_unavailable">Nicio aplicație nu poate deschide pagina de donații.</string>
+  <string name="log_title">Activitate recentă</string>
+  <string name="log_empty">Nu a fost înregistrată încă nicio activitate.</string>
+  <string name="clear_log">Șterge activitatea</string>
+  <string name="log_cleared">Activitatea a fost ștearsă.</string>
+  <string name="battery_label">Optimizarea bateriei</string>
+  <string name="battery_exempt">Optimizarea bateriei este dezactivată pentru această aplicație.</string>
+  <string name="battery_restricted">Optimizarea bateriei este activată. Atingeți butonul pentru ca aplicația să ruleze neîntrerupt.</string>
+  <string name="battery_request">Permite funcționarea neîntreruptă</string>
+  <string name="battery_unavailable">Acest dispozitiv nu oferă o excepție de la optimizarea bateriei.</string>
+</resources>

@@ -2,13 +2,10 @@ using System;
 
 using Android.App;
 using Android.Content;
+using Android.Net;
 using Android.OS;
 using Android.Provider;
-
-using AndroidUri = Android.Net.Uri;
-
-namespace HoneyGainGatherer.Platform
-{
+namespace HoneyGainGatherer.Platform{
     /// <summary>
     /// Inspects and requests the battery optimisation exemption that a permanently running gatherer requires.
     /// </summary>
@@ -18,6 +15,12 @@ namespace HoneyGainGatherer.Platform
         private readonly Context context;
 
         private readonly PowerManager? powerManager;
+
+        /// <summary>
+        /// Gets a value indicating whether the application is exempt from battery optimisation.
+        /// </summary>
+        public bool IsBatteryOptimisationExempt
+            => powerManager is not null && powerManager.IsIgnoringBatteryOptimizations(GathererConstants.PackageName);
 
         /// <summary>
         /// Initialises a new instance of the <see cref="BatteryOptimisationHelper"/> class.
@@ -32,12 +35,6 @@ namespace HoneyGainGatherer.Platform
         }
 
         /// <summary>
-        /// Gets a value indicating whether the application is exempt from battery optimisation.
-        /// </summary>
-        public bool IsBatteryOptimisationExempt
-            => powerManager is not null && powerManager.IsIgnoringBatteryOptimizations(GathererConstants.PackageName);
-
-        /// <summary>
         /// Builds the request that asks the user to exempt the application from battery optimisation.
         /// </summary>
         /// <returns>The request, or <c>null</c> when the platform does not support it.</returns>
@@ -45,7 +42,7 @@ namespace HoneyGainGatherer.Platform
         {
             Intent intent = new(Settings.ActionRequestIgnoreBatteryOptimizations);
 
-            intent.SetData(AndroidUri.Parse(string.Concat("package:", GathererConstants.PackageName)));
+            intent.SetData(Uri.Parse(string.Concat("package:", GathererConstants.PackageName)));
 
             if (IsResolvable(intent))
             {

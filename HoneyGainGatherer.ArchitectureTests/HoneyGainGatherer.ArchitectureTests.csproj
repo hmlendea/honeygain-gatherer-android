@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>HoneyGainGatherer.ArchitectureTests</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <ExcludeFromCodeCoverage>true</ExcludeFromCodeCoverage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageReference Include="NUnit" Version="5.0.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.3.1" />
+    <PackageReference Include="TngTech.ArchUnitNET.NUnit" Version="0.13.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HoneyGainGatherer.Core\HoneyGainGatherer.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\HoneyGainGatherer.Core\**\*.cs" Exclude="..\HoneyGainGatherer.Core\bin\**\*;..\HoneyGainGatherer.Core\obj\**\*">
+      <LogicalName>ProductionSources/Core/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainGatherer\**\*.cs" Exclude="..\HoneyGainGatherer\bin\**\*;..\HoneyGainGatherer\obj\**\*">
+      <LogicalName>ProductionSources/Android/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainGatherer.Core.UnitTests\**\*.cs" Exclude="..\HoneyGainGatherer.Core.UnitTests\bin\**\*;..\HoneyGainGatherer.Core.UnitTests\obj\**\*">
+      <LogicalName>UnitTestSources/%(RecursiveDir)%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainGatherer.slnx">
+      <LogicalName>ProjectFiles/HoneyGainGatherer.slnx</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainGatherer.Core\HoneyGainGatherer.Core.csproj">
+      <LogicalName>ProjectFiles/HoneyGainGatherer.Core/HoneyGainGatherer.Core.csproj</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainGatherer\HoneyGainGatherer.csproj">
+      <LogicalName>ProjectFiles/HoneyGainGatherer/HoneyGainGatherer.csproj</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainGatherer.Core.UnitTests\HoneyGainGatherer.Core.UnitTests.csproj">
+      <LogicalName>ProjectFiles/HoneyGainGatherer.Core.UnitTests/HoneyGainGatherer.Core.UnitTests.csproj</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\HoneyGainGatherer.ArchitectureTests\HoneyGainGatherer.ArchitectureTests.csproj">
+      <LogicalName>ProjectFiles/HoneyGainGatherer.ArchitectureTests/HoneyGainGatherer.ArchitectureTests.csproj</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\*.md">
+      <LogicalName>RepositoryFiles/%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

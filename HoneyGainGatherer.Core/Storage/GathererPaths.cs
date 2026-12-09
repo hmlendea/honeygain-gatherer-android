@@ -15,6 +15,24 @@ namespace HoneyGainGatherer.Core.Storage
         private readonly string baseDirectory;
 
         /// <summary>
+        /// Gets the directory that holds the downloaded images.
+        /// </summary>
+        public string ImagesDirectory
+            => Path.Combine(baseDirectory, "images");
+
+        /// <summary>
+        /// Gets the directory that holds the log files.
+        /// </summary>
+        public string LogsDirectory
+            => Path.Combine(baseDirectory, "logs");
+
+        /// <summary>
+        /// Gets the path of the file that records the active image directory.
+        /// </summary>
+        public string CurrentImagePointerPath
+            => Path.Combine(ImagesDirectory, CurrentImagePointerFileName);
+
+        /// <summary>
         /// Initialises a new instance of the <see cref="GathererPaths"/> class.
         /// </summary>
         /// <param name="baseDirectory">The private application directory.</param>
@@ -24,23 +42,6 @@ namespace HoneyGainGatherer.Core.Storage
 
             this.baseDirectory = baseDirectory;
         }
-
-        /// <summary>
-        /// Gets the directory that holds the downloaded images.
-        /// </summary>
-        public string ImagesDirectory
-            => Path.Combine(baseDirectory, "images");
-
-        /// <summary>
-        /// Gets the directory that holds the log files.
-        /// </summary>
-        public string LogsDirectory => Path.Combine(baseDirectory, "logs");
-
-        /// <summary>
-        /// Gets the path of the file that records the active image directory.
-        /// </summary>
-        public string CurrentImagePointerPath
-            => Path.Combine(ImagesDirectory, CurrentImagePointerFileName);
 
         /// <summary>
         /// Builds the directory that holds the files of one image version.

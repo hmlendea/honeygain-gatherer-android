@@ -1,4 +1,4 @@
-namespace HoneyGainGatherer
+namespace HoneyGainGatherer.Platform
 {
     /// <summary>
     /// Holds the application-wide constant values.

@@ -14,16 +14,11 @@ namespace HoneyGainGatherer.Core.Runtime
 
         private bool isDisposed;
 
-        /// <summary>
-        /// Initialises a new instance of the <see cref="LaunchedProcessExecution"/> class.
-        /// </summary>
-        /// <param name="process">The process that runs the image.</param>
-        public LaunchedProcessExecution(ILaunchedProcess process)
-        {
-            ArgumentNullException.ThrowIfNull(process);
+        /// <inheritdoc/>
+        public bool IsRunning => !process.HasTerminated;
 
-            this.process = process;
-        }
+        /// <inheritdoc/>
+        public int ExitCode => process.ExitCode;
 
         /// <inheritdoc/>
         public event EventHandler<ProcessOutputLine>? OutputLineProduced
@@ -35,11 +30,16 @@ namespace HoneyGainGatherer.Core.Runtime
         /// <inheritdoc/>
         public event EventHandler<int>? Terminated;
 
-        /// <inheritdoc/>
-        public bool IsRunning => !process.HasTerminated;
+        /// <summary>
+        /// Initialises a new instance of the <see cref="LaunchedProcessExecution"/> class.
+        /// </summary>
+        /// <param name="process">The process that runs the image.</param>
+        public LaunchedProcessExecution(ILaunchedProcess process)
+        {
+            ArgumentNullException.ThrowIfNull(process);
 
-        /// <inheritdoc/>
-        public int ExitCode => process.ExitCode;
+            this.process = process;
+        }
 
         /// <inheritdoc/>
         public bool WaitForStartup(TimeSpan window)

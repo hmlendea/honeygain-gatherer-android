@@ -26,6 +26,9 @@ namespace HoneyGainGatherer.Core.Configuration
         private readonly string directory;
         private readonly GathererSettings defaults;
 
+        /// <inheritdoc/>
+        public string FilePath => Path.Combine(directory, FileName);
+
         /// <summary>
         /// Initialises a new instance of the <see cref="JsonSettingsStore"/> class.
         /// </summary>
@@ -39,9 +42,6 @@ namespace HoneyGainGatherer.Core.Configuration
             this.directory = directory;
             this.defaults = defaults;
         }
-
-        /// <inheritdoc/>
-        public string FilePath => Path.Combine(directory, FileName);
 
         /// <inheritdoc/>
         public GathererSettings Load()

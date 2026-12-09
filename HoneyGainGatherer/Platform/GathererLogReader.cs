@@ -86,10 +86,12 @@ namespace HoneyGainGatherer.Platform
                 catch (IOException)
                 {
                     // A log-clear failure must not interrupt the activity screen.
+                    continue;
                 }
                 catch (UnauthorizedAccessException)
                 {
                     // A log-clear failure must not interrupt the activity screen.
+                    continue;
                 }
             }
         }

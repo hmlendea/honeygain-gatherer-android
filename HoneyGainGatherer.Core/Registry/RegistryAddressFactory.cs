@@ -16,6 +16,11 @@ namespace HoneyGainGatherer.Core.Registry
             "application/vnd.docker.distribution.manifest.v2+json";
 
         /// <summary>
+        /// Gets the value of the accept header that requests a tag manifest.
+        /// </summary>
+        public static string TagManifestAcceptHeader => TagManifestAcceptHeaderValue;
+
+        /// <summary>
         /// Builds the address of the access token that the registry requires.
         /// </summary>
         /// <param name="settings">The settings that hold the registry addresses.</param>
@@ -92,10 +97,5 @@ namespace HoneyGainGatherer.Core.Registry
 
             return string.Join('/', segments);
         }
-
-        /// <summary>
-        /// Gets the value of the accept header that requests a tag manifest.
-        /// </summary>
-        public static string TagManifestAcceptHeader => TagManifestAcceptHeaderValue;
     }
 }

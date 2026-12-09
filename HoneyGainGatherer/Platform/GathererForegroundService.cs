@@ -18,6 +18,8 @@ namespace HoneyGainGatherer.Platform
         Name = "ro.nucilandia.honeygaingatherer.Platform.GathererForegroundService")]
     public sealed class GathererForegroundService : Service
     {
+        private static CancellationTokenSource? cancellationSource;
+
         /// <summary>
         /// Gets the name of the action that starts the gatherer.
         /// </summary>
@@ -27,8 +29,6 @@ namespace HoneyGainGatherer.Platform
         /// Gets the name of the action that stops the gatherer.
         /// </summary>
         public static string ActionStop => "ro.nucilandia.honeygaingatherer.STOP";
-
-        private static CancellationTokenSource? cancellationSource;
 
         /// <summary>
         /// Gets a value indicating whether the gatherer is currently running.
@@ -97,6 +97,7 @@ namespace HoneyGainGatherer.Platform
             catch (OperationCanceledException)
             {
                 // Cancellation ends the run cleanly.
+                return;
             }
             catch (Exception exception)
             {

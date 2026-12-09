@@ -100,7 +100,8 @@ namespace HoneyGainGatherer.Core.Configuration
                 throw new ArgumentException("The device name must be provided.", nameof(DeviceName));
             }
 
-            if (string.IsNullOrWhiteSpace(EmailAddress) || !EmailAddress.Contains('@', StringComparison.Ordinal))
+            if (string.IsNullOrWhiteSpace(EmailAddress) ||
+                !EmailAddress.Contains('@', StringComparison.Ordinal))
             {
                 throw new ArgumentException("A valid e-mail address must be provided.", nameof(EmailAddress));
             }

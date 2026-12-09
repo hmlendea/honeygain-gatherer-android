@@ -33,10 +33,15 @@ namespace HoneyGainGatherer.Platform
 
                     foreach (IPAddress address in properties.DnsAddresses)
                     {
-                        if (!address.Equals(IPAddress.Any) && !address.Equals(IPAddress.IPv6Any))
+                        bool isPlaceholder = address.Equals(IPAddress.Any);
+                        bool isPlaceholderV6 = address.Equals(IPAddress.IPv6Any);
+
+                        if (isPlaceholder || isPlaceholderV6)
                         {
-                            addresses.Add(address.ToString());
+                            continue;
                         }
+
+                        addresses.Add(address.ToString());
                     }
                 }
             }

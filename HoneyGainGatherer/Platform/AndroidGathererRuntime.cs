@@ -33,8 +33,17 @@ namespace HoneyGainGatherer.Platform
         private readonly RuntimePlatform platform;
         private readonly HttpClient httpClient;
         private readonly string baseDirectory;
-
         private readonly GathererRunCoordinator coordinator = new();
+
+        /// <summary>
+        /// Gets the log that records the progress and the output of the gatherer.
+        /// </summary>
+        public IGathererLog Log => log;
+
+        /// <summary>
+        /// Gets a value indicating whether a run is in progress.
+        /// </summary>
+        public bool IsRunning => coordinator.IsRunning;
 
         /// <summary>
         /// Initialises a new instance of the <see cref="AndroidGathererRuntime"/> class.
@@ -74,16 +83,6 @@ namespace HoneyGainGatherer.Platform
             httpClient = HttpClientCreator.Create();
             httpClient.Timeout = TimeSpan.FromMinutes(10);
         }
-
-        /// <summary>
-        /// Gets the log that records the progress and the output of the gatherer.
-        /// </summary>
-        public IGathererLog Log => log;
-
-        /// <summary>
-        /// Gets a value indicating whether a run is in progress.
-        /// </summary>
-        public bool IsRunning => coordinator.IsRunning;
 
         /// <summary>
         /// Runs the image continuously until cancellation.

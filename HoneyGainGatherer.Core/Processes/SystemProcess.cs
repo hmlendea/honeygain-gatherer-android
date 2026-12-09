@@ -11,23 +11,6 @@ namespace HoneyGainGatherer.Core.Processes
         private readonly Process process;
         private bool isDisposed;
 
-        /// <summary>
-        /// Initialises a new instance of the <see cref="SystemProcess"/> class.
-        /// </summary>
-        /// <param name="process">The process to wrap.</param>
-        public SystemProcess(Process process)
-        {
-            ArgumentNullException.ThrowIfNull(process);
-
-            this.process = process;
-
-            process.OutputDataReceived += OnOutputDataReceived;
-            process.ErrorDataReceived += OnErrorDataReceived;
-        }
-
-        /// <inheritdoc/>
-        public event EventHandler<ProcessOutputLine>? OutputLineProduced;
-
         /// <inheritdoc/>
         public bool HasTerminated
         {
@@ -66,6 +49,23 @@ namespace HoneyGainGatherer.Core.Processes
         }
 
         /// <inheritdoc/>
+        public event EventHandler<ProcessOutputLine>? OutputLineProduced;
+
+        /// <summary>
+        /// Initialises a new instance of the <see cref="SystemProcess"/> class.
+        /// </summary>
+        /// <param name="process">The process to wrap.</param>
+        public SystemProcess(Process process)
+        {
+            ArgumentNullException.ThrowIfNull(process);
+
+            this.process = process;
+
+            process.OutputDataReceived += OnOutputDataReceived;
+            process.ErrorDataReceived += OnErrorDataReceived;
+        }
+
+        /// <inheritdoc/>
         public bool WaitForTermination(TimeSpan timeout)
         {
             try
@@ -91,10 +91,12 @@ namespace HoneyGainGatherer.Core.Processes
             catch (InvalidOperationException)
             {
                 // The process has already terminated, so there is nothing to stop.
+                return;
             }
             catch (NotSupportedException)
             {
                 // The platform does not allow the process tree to be killed, which is acceptable.
+                return;
             }
         }
 

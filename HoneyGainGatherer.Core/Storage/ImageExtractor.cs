@@ -99,7 +99,10 @@ namespace HoneyGainGatherer.Core.Storage
                 entry = reader.GetNextEntry(false);
             }
 
-            if (compressedSize > 0 && extractedBytes / compressedSize > MaximumCompressionRatio)
+            bool hasCompressedSize = compressedSize > 0;
+            bool exceedsCompressionRatio = extractedBytes / Math.Max(compressedSize, 1) > MaximumCompressionRatio;
+
+            if (hasCompressedSize && exceedsCompressionRatio)
             {
                 throw new InvalidOperationException("The image layer compresses too heavily to be extracted safely.");
             }

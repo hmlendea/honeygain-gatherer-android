@@ -11,6 +11,9 @@ namespace HoneyGainGatherer.Core.Logging
     {
         private readonly ILogger logger;
 
+        /// <inheritdoc/>
+        public event EventHandler<GathererProgress>? ProgressChanged;
+
         /// <summary>
         /// Initialises a new instance of the <see cref="GathererLog"/> class.
         /// </summary>
@@ -21,9 +24,6 @@ namespace HoneyGainGatherer.Core.Logging
 
             this.logger = logger;
         }
-
-        /// <inheritdoc/>
-        public event EventHandler<GathererProgress>? ProgressChanged;
 
         /// <inheritdoc/>
         public void WriteInfo(GathererOperation operation, string message, params LogInfo[] details)

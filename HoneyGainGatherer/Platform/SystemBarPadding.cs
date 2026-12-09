@@ -59,6 +59,12 @@ namespace HoneyGainGatherer.Platform
             private readonly int initialRight = initialRight;
             private readonly int initialBottom = initialBottom;
 
+            /// <summary>
+            /// Applies the system bar and keyboard insets to the padded content.
+            /// </summary>
+            /// <param name="view">The view that received the insets.</param>
+            /// <param name="insets">The insets that the platform reported.</param>
+            /// <returns>The insets, unchanged.</returns>
             public WindowInsetsCompat OnApplyWindowInsets(View? view, WindowInsetsCompat? insets)
             {
                 if (insets is null)

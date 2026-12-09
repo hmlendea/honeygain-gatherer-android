@@ -19,6 +19,9 @@ namespace HoneyGainGatherer.Core.Runtime
         private readonly string prootTemporaryDirectory;
         private readonly IEnumerable<string> nameServers;
 
+        /// <inheritdoc/>
+        public string Description => "proot, a user-space chroot that needs no superuser access";
+
         /// <summary>
         /// Initialises a new instance of the <see cref="ProotRuntimeExecutor"/> class.
         /// </summary>
@@ -50,9 +53,6 @@ namespace HoneyGainGatherer.Core.Runtime
             this.prootTemporaryDirectory = prootTemporaryDirectory;
             this.nameServers = nameServers;
         }
-
-        /// <inheritdoc/>
-        public string Description => "proot, a user-space chroot that needs no superuser access";
 
         /// <inheritdoc/>
         public IRuntimeExecution Start(RuntimeLaunchPlan plan)

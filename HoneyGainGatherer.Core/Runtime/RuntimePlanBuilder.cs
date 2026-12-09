@@ -17,6 +17,11 @@ namespace HoneyGainGatherer.Core.Runtime
         private const string WorkingDirectoryRelativePath = "app";
 
         /// <summary>
+        /// Gets the relative path of the entry point that the image declares.
+        /// </summary>
+        public static string Entrypoint => EntrypointRelativePath;
+
+        /// <summary>
         /// Builds the plan of one extracted image version.
         /// </summary>
         /// <param name="imageDirectory">The directory that holds the extracted image.</param>
@@ -115,10 +120,5 @@ namespace HoneyGainGatherer.Core.Runtime
 
             File.WriteAllText(Path.Combine(etcDirectory, "resolv.conf"), content);
         }
-
-        /// <summary>
-        /// Gets the relative path of the entry point that the image declares.
-        /// </summary>
-        public static string Entrypoint => EntrypointRelativePath;
     }
 }

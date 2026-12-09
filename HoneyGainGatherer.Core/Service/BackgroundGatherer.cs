@@ -144,6 +144,7 @@ namespace HoneyGainGatherer.Core.Service
             catch (TaskCanceledException)
             {
                 // Cancellation ends the background loop.
+                return;
             }
         }
     }

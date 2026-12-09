@@ -20,5 +20,4 @@ namespace HoneyGainGatherer.Core.Registry
         [JsonPropertyName("config")]
         public ImageLayer? Config { get; set; }
     }
-
 }

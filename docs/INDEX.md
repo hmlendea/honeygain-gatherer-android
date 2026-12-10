@@ -45,4 +45,4 @@ HoneyGain Gatherer is a .NET for Android application that obtains the configured
 - [Security](../SECURITY.md)
 - [License](../LICENSE)
 
-Last reviewed: 2026-12-10. Coverage: source, project files, workflows, resources, and automated-test layout. No HTTP controller API is exposed by this repository.
+Last reviewed: 2026-12-10. Coverage: source, project files, workflows (`.github/workflows`), resources, and automated-test layout. No HTTP controller API is exposed by this repository.

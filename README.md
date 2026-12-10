@@ -1,5 +1,6 @@
 [![Donate](https://img.shields.io/badge/-%E2%99%A5%20Donate-%23ff69b4)](https://hmlendea.go.ro/funding)
 [![Build Status](https://github.com/hmlendea/honeygain-gatherer-android/actions/workflows/dotnet.yml/badge.svg)](https://github.com/hmlendea/honeygain-gatherer-android/actions/workflows/dotnet.yml)
+[![Security Scan](https://github.com/hmlendea/honeygain-gatherer-android/actions/workflows/security.yml/badge.svg)](https://github.com/hmlendea/honeygain-gatherer-android/actions/workflows/security.yml)
 [![License](https://img.shields.io/github/license/hmlendea/honeygain-gatherer-android)](https://github.com/hmlendea/honeygain-gatherer-android/blob/master/LICENSE)
 
 # HoneyGain Gatherer
@@ -184,6 +185,7 @@ dotnet build HoneyGainGatherer/HoneyGainGatherer.csproj -f net10.0-android -t:In
 |----------|---------|--------------|
 | [.NET](https://github.com/hmlendea/honeygain-gatherer-android/blob/master/.github/workflows/dotnet.yml) | Continuous integration | Restores, builds, and tests the core unit, integration, and architecture-test projects on every push and pull request to `master`. |
 | [GitHub Release](https://github.com/hmlendea/honeygain-gatherer-android/blob/master/.github/workflows/github-release.yml) | Release delivery | Builds the release artefacts through the shared release script and publishes the APK as a release asset when a release is published. |
+| [Security](https://github.com/hmlendea/honeygain-gatherer-android/blob/master/.github/workflows/security.yml) | Security scanning | Checks for vulnerable packages and runs CodeQL analysis on pushes, pull requests, and a weekly schedule. |
 
 ## 🗂️ Project Structure
 

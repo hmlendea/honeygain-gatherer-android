@@ -37,6 +37,9 @@ jobs:
       with:
         dotnet-version: ${{ steps.dotnet.outputs.version }}.x
 
+    - name: Install the Android workload
+      run: dotnet workload install android
+
     - name: Restore dependencies
       run: dotnet restore
 

@@ -318,7 +318,8 @@ The principal dependency rules are:
 
 | Dependency | Responsibility | Integration Boundary | Architectural Consequence |
 |------------|----------------|----------------------|--------------------------|
-| `NuciWeb.HTTP` | Creates the configured `HttpClient` | `AndroidGathererRuntime` | Supplies the shared HTTP client; the registry client depends on the abstraction, not on the package |
+| `NuciAPI.Client` | Sends typed orchestrator requests and receives typed responses | `OrchestratorClient` | Keeps API request metadata and bearer authentication consistent |
+| `NuciWeb.HTTP` | Creates the configured `HttpClient` | `AndroidGathererRuntime` | Supplies the shared HTTP client; the registry and orchestrator clients depend on the abstraction, not on the package |
 | `Xamarin.AndroidX.Core` | Supplies the compat window-insets and permission helpers | `SystemBarPadding`, `MainActivity` | Keeps the inset handling consistent with the reference Android projects |
 | `System.Formats.Tar` | Reads the layer archives | `ImageExtractor` | Avoids a third-party archive dependency |
 | Docker Registry HTTP API v2 | Supplies the manifests and the layers | `RegistryClient` | The protocol is implemented directly because no container runtime exists on the device |

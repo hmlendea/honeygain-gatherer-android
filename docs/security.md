@@ -19,3 +19,7 @@ The application trusts Android private storage and its own packaged proot librar
 - Child-process output is logged, but passwords and API keys must not be emitted.
 
 See `ImageExtractor`, `RegistryClient`, `RuntimePlanBuilder`, and `ProotRuntimeExecutor` before changing the corresponding boundary.
+
+## Automated scanning
+
+The `security.yml` workflow checks for vulnerable packages and runs CodeQL analysis on pushes, pull requests, and a weekly schedule, publishing results to GitHub code scanning. See the root [security policy](../SECURITY.md) for the full statement.

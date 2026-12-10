@@ -16,6 +16,8 @@ The project publishes an APK, embeds assemblies, disables the Android assembly s
 
 `.github/workflows/dotnet.yml` determines the .NET major version from the core project, installs the Android workload, restores, builds, and tests the solution on pushes and pull requests to `master`.
 
+`.github/workflows/security.yml` checks for vulnerable packages, runs CodeQL analysis over the C# source, and publishes results to code scanning on pushes, pull requests, and a weekly schedule.
+
 `.github/workflows/github-release.yml` publishes a signed release APK when a GitHub release is published. It derives the version from the release tag and attaches the renamed APK to that release.
 
 ## Runtime deployment

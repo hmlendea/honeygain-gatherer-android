@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">HoneyGain Gatherer</string>
+  <string name="status_idle">Idle</string>
+  <string name="status_running">Running</string>
+  <string name="settings_action">Settings</string>
+  <string name="gather_action_off">Gather now</string>
+  <string name="gather_action_on">Gather now</string>
+  <string name="gather">Gatherer</string>
+  <string name="settings_title">Settings</string>
+  <string name="device_name_label">Device name (required)</string>
+  <string name="device_name_hint">Name of this device in HoneyGain, for example my-android</string>
+  <string name="orchestrator_url_label">Orchestrator URL</string>
+  <string name="orchestrator_url_hint">HTTPS URL of the HoneyGain Gatherers Orchestrator</string>
+  <string name="orchestrator_api_key_label">Orchestrator API key</string>
+  <string name="orchestrator_api_key_hint">User API key of the orchestrator</string>
+  <string name="autostart_label">Start gathering when the device starts</string>
+  <string name="retry_interval_label">Retry interval (minutes)</string>
+  <string name="retry_interval_hint">For example 10</string>
+  <string name="save_settings">Save settings</string>
+  <string name="settings_saved">Settings saved.</string>
+  <string name="settings_invalid">Enter a device name, an HTTPS orchestrator URL, an API key, and a retry interval.</string>
+  <string name="credentials_missing">The device name, orchestrator URL, and orchestrator API key are required.</string>
+  <string name="donate">&#9829; Donate</string>
+  <string name="donate_page_unavailable">No application can open the donation page.</string>
+  <string name="log_title">Recent activity</string>
+  <string name="log_empty">No activity has been recorded yet.</string>
+  <string name="log_raw_title">Raw log</string>
+  <string name="clear_log">Clear activity</string>
+  <string name="log_cleared">Activity cleared.</string>
+  <string name="battery_label">Battery optimisation</string>
+  <string name="battery_exempt">Battery optimisation is disabled for this application.</string>
+  <string name="battery_restricted">Battery optimisation is enabled. Tap the button so the gatherer keeps running.</string>
+  <string name="battery_request">Allow uninterrupted operation</string>
+  <string name="battery_unavailable">This device does not offer a battery optimisation exemption.</string>
+</resources>

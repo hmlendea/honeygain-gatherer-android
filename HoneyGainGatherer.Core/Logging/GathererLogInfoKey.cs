@@ -8,6 +8,16 @@ namespace HoneyGainGatherer.Core.Logging
     public sealed class GathererLogInfoKey : LogInfoKey
     {
         /// <summary>
+        /// Gets the key of the device name.
+        /// </summary>
+        public static GathererLogInfoKey DeviceName => new(nameof(DeviceName));
+
+        /// <summary>
+        /// Gets the key of the e-mail address of the retrieved account.
+        /// </summary>
+        public static GathererLogInfoKey EmailAddress => new(nameof(EmailAddress));
+
+        /// <summary>
         /// Gets the key of the image repository.
         /// </summary>
         public static GathererLogInfoKey Repository => new(nameof(Repository));

@@ -13,6 +13,11 @@ namespace HoneyGainGatherer.Core.Logging
         public static GathererOperation Gatherer => new(nameof(Gatherer));
 
         /// <summary>
+        /// Gets the operation of retrieving the account of the device from the orchestrator.
+        /// </summary>
+        public static GathererOperation AccountRetrieval => new(nameof(AccountRetrieval));
+
+        /// <summary>
         /// Gets the operation of resolving the latest image manifest.
         /// </summary>
         public static GathererOperation ImageResolution => new(nameof(ImageResolution));

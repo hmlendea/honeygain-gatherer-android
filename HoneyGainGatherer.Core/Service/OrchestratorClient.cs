@@ -7,6 +7,9 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using HoneyGainGatherer.Core.Configuration;
+using HoneyGainGatherer.Core.Logging;
+
+using NuciLog.Core;
 
 namespace HoneyGainGatherer.Core.Service
 {
@@ -23,16 +26,20 @@ namespace HoneyGainGatherer.Core.Service
         };
 
         private readonly HttpClient httpClient;
+        private readonly IGathererLog log;
 
         /// <summary>
         /// Initialises a new instance of the <see cref="OrchestratorClient"/> class.
         /// </summary>
         /// <param name="httpClient">The client that performs the request.</param>
-        public OrchestratorClient(HttpClient httpClient)
+        /// <param name="log">The log that receives the account-retrieval steps.</param>
+        public OrchestratorClient(HttpClient httpClient, IGathererLog log)
         {
             ArgumentNullException.ThrowIfNull(httpClient);
+            ArgumentNullException.ThrowIfNull(log);
 
             this.httpClient = httpClient;
+            this.log = log;
         }
 
         /// <inheritdoc/>
@@ -41,6 +48,11 @@ namespace HoneyGainGatherer.Core.Service
             CancellationToken cancellationToken)
         {
             ArgumentNullException.ThrowIfNull(settings);
+
+            log.WriteInfo(
+                GathererOperation.AccountRetrieval,
+                "Requesting a HoneyGain account from the orchestrator.",
+                new LogInfo(GathererLogInfoKey.DeviceName, settings.DeviceName));
 
             using HttpRequestMessage request = CreateRequest(settings);
 
@@ -62,6 +74,12 @@ namespace HoneyGainGatherer.Core.Service
             {
                 throw new InvalidOperationException("The orchestrator did not return a valid HoneyGain account.");
             }
+
+            log.WriteInfo(
+                GathererOperation.AccountRetrieval,
+                "Retrieved a HoneyGain account from the orchestrator.",
+                new LogInfo(GathererLogInfoKey.DeviceName, settings.DeviceName),
+                new LogInfo(GathererLogInfoKey.EmailAddress, account.Email));
 
             return new AccountCredentials(account.Email, account.Password);
         }

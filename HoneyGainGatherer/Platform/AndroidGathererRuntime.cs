@@ -86,7 +86,7 @@ namespace HoneyGainGatherer.Platform
 
             httpClient = HttpClientCreator.Create();
             httpClient.Timeout = TimeSpan.FromMinutes(10);
-            orchestratorClient = new OrchestratorClient(httpClient);
+            orchestratorClient = new OrchestratorClient(httpClient, log);
         }
 
         /// <summary>

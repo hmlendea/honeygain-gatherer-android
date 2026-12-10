@@ -26,6 +26,7 @@ An Android application that downloads the latest `honeygain/honeygain` image fro
 - [Project Structure](#project-structure)
 - [Architecture](#architecture)
 - [Roadmap](#roadmap)
+- [Documentation](#documentation)
 - [Contributing](#contributing)
 - [Code of Conduct](#code-of-conduct)
 - [Security](#security)
@@ -203,6 +204,18 @@ See the [ARCHITECTURE.md](ARCHITECTURE.md) for the system context, principal com
 ## 🗺️ Roadmap
 
 See [ROADMAP.md](./ROADMAP.md) for planned work and forthcoming changes.
+
+## 📚 Documentation
+
+The documentation describes the repository structure, implementation boundaries, runtime flows, configuration, persistence, testing, and maintenance guidance.
+
+| Resource | Description |
+|----------|-------------|
+| [Documentation index](./docs/INDEX.md) | Master navigation for the repository documentation. |
+| [Quick start](./docs/quick-start.md) | User setup and contributor prerequisites. |
+| [Architecture](./docs/architecture.md) | Core, Android host, composition, and ownership boundaries. |
+| [Flows](./docs/flows/startup-and-execution.md) | Startup, image processing, persistence, and retry flows. |
+| [Testing](./docs/testing.md) | Test projects, commands, and device-validation boundaries. |
 
 ## 🤝 Contributing
 

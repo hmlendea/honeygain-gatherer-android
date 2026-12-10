@@ -3,9 +3,6 @@
   <string name="app_name">HoneyGain Gatherer</string>
   <string name="status_idle">Idle</string>
   <string name="status_running">Running</string>
-  <string name="local_images_title">Stored image</string>
-  <string name="local_images_empty">No image has been downloaded yet.</string>
-  <string name="local_images_incomplete">incomplete</string>
   <string name="settings_action">Settings</string>
   <string name="gather_action_off">Gather now</string>
   <string name="gather_action_on">Gather now</string>

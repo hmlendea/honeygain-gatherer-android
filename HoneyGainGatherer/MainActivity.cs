@@ -1,9 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using Math = System.Math;
-using System.Text;
-using StringBuilder = System.Text.StringBuilder;
 
 using Android;
 using Android.App;
@@ -21,7 +18,6 @@ using AndroidX.Core.Content;
 
 using HoneyGainGatherer.Core.Configuration;
 using HoneyGainGatherer.Core.Logging;
-using HoneyGainGatherer.Core.Storage;
 using HoneyGainGatherer.Platform;
 
 namespace HoneyGainGatherer
@@ -46,7 +42,6 @@ namespace HoneyGainGatherer
         private ListView? logList;
         private ProgressBar? progressBar;
         private TextView? progressLabel;
-        private TextView? localImagesLabel;
         private Switch? gatherToggle;
         private Handler? progressHandler;
         private Runnable? progressPoller;
@@ -70,7 +65,6 @@ namespace HoneyGainGatherer
             logList = FindViewById<ListView>(Resource.Id.logList);
             progressBar = FindViewById<ProgressBar>(Resource.Id.progressBar);
             progressLabel = FindViewById<TextView>(Resource.Id.progressLabel);
-            localImagesLabel = FindViewById<TextView>(Resource.Id.localImagesLabel);
             gatherToggle = FindViewById<Switch>(Resource.Id.gatherToggle);
 
             SystemBarPadding.EnableEdgeToEdge(this);
@@ -337,7 +331,6 @@ namespace HoneyGainGatherer
 
             statusLabel?.Text = GetString(statusResource);
 
-            RefreshLocalImages();
             RefreshBatteryLabel();
             RefreshLog();
         }
@@ -357,57 +350,6 @@ namespace HoneyGainGatherer
             }
 
             batteryLabel.Text = GetString(batteryResource);
-        }
-
-        private void RefreshLocalImages()
-        {
-            if (localImagesLabel is null)
-            {
-                return;
-            }
-
-            GathererPaths paths = new(GetBaseDirectory());
-            LocalImageInventory inventory = new(paths);
-
-            LocalImage? image = inventory.GetEffectiveImage();
-
-            if (image is null)
-            {
-                localImagesLabel.Text = GetString(Resource.String.local_images_empty);
-
-                return;
-            }
-
-            StringBuilder builder = new();
-
-            builder.Append(image.Label);
-            builder.Append(" (");
-            builder.Append(FormatSize(image.SizeInBytes));
-
-            if (!image.IsComplete)
-            {
-                builder.Append(", ");
-                builder.Append(GetString(Resource.String.local_images_incomplete));
-            }
-
-            builder.Append(')');
-
-            localImagesLabel.Text = builder.ToString();
-        }
-
-        private static string FormatSize(long sizeInBytes)
-        {
-            string[] units = ["B", "KB", "MB", "GB"];
-            double size = sizeInBytes;
-            int unit = 0;
-
-            while (size >= 1024 && unit < units.Length - 1)
-            {
-                size /= 1024;
-                unit++;
-            }
-
-            return string.Create(CultureInfo.InvariantCulture, $"{size:0.#} {units[unit]}");
         }
 
         private void RefreshLog()

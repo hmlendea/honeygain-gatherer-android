@@ -28,6 +28,7 @@
   <string name="donate_page_unavailable">Nicio aplicație nu poate deschide pagina de donații.</string>
   <string name="log_title">Activitate recentă</string>
   <string name="log_empty">Nu a fost înregistrată încă nicio activitate.</string>
+  <string name="log_raw_title">Jurnal brut</string>
   <string name="clear_log">Șterge activitatea</string>
   <string name="log_cleared">Activitatea a fost ștearsă.</string>
   <string name="battery_label">Optimizarea bateriei</string>

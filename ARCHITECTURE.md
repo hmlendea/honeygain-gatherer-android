@@ -140,7 +140,9 @@ The principal runtime sequence is:
 | `GathererLog` | Appends the activity log to a bounded file | File system | Created per run |
 | `GathererRunCoordinator` | Serialises the runs so that only one image runs at a time, as `IGathererRunCoordinator` | Semaphore | Device-scoped |
 | `GathererForegroundService` | Starts and stops the continuous run | `IAndroidGathererRuntime`, `ISettingsStore` | Device-scoped |
-| `MainActivity` | Shows the state and the activity log, and starts the gatherer | `ISettingsStore`, `IBatteryOptimisationHelper`, `GathererLogReader` | Foreground |
+| `MainActivity` | Shows the state and the activity log, and starts the gatherer | `ISettingsStore`, `IBatteryOptimisationHelper`, `GathererLogReader`, `GathererLogEntry`, `LogEntryAdapter` | Foreground |
+| `GathererLogEntry` | Pairs a raw log line with the simplified form that the activity list shows | None | Created per refresh |
+| `LogEntryAdapter` | Renders the simplified log entries with alternating row backgrounds | `ArrayAdapter` | Attached to the log list |
 | `BatteryOptimisationHelper` | Inspects and requests the battery optimisation exemption, as `IBatteryOptimisationHelper` | `PowerManager` | Foreground |
 | `SettingsActivity` | Edits the device name, the account, and the retry interval | `ISettingsStore` | Foreground |
 

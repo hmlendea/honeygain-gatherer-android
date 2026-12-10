@@ -100,13 +100,34 @@
       android:text="@string/log_title"
       android:textStyle="bold" />
 
+    <FrameLayout
+      android:id="@+id/logContainer"
+      android:layout_width="match_parent"
+      android:layout_height="240dp"
+      android:layout_marginTop="8dp"
+      android:background="@drawable/log_border"
+      android:padding="1dp">
+
+      <ListView
+        android:id="@+id/logList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="1dp"
+        android:fadeScrollbars="false"
+        android:nestedScrollingEnabled="true"
+        android:scrollbars="vertical" />
+
+    </FrameLayout>
+
     <TextView
-      android:id="@+id/logLabel"
+      android:id="@+id/logEmptyLabel"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
       android:paddingTop="8dp"
       android:text="@string/log_empty"
-      android:textIsSelectable="true" />
+      android:visibility="gone" />
 
     <Button
       android:id="@+id/clearLogButton"

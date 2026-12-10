@@ -28,6 +28,7 @@
   <string name="donate_page_unavailable">No application can open the donation page.</string>
   <string name="log_title">Recent activity</string>
   <string name="log_empty">No activity has been recorded yet.</string>
+  <string name="log_raw_title">Raw log</string>
   <string name="clear_log">Clear activity</string>
   <string name="log_cleared">Activity cleared.</string>
   <string name="battery_label">Battery optimisation</string>

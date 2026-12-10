@@ -1,4 +1,5 @@
 using System;
+using OperationCanceledException = System.OperationCanceledException;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -6,8 +7,6 @@ using Android.App;
 using Android.Content;
 using Android.OS;
 using Java.IO;
-
-using OperationCanceledException = System.OperationCanceledException;
 
 using HoneyGainGatherer.Core.Configuration;
 

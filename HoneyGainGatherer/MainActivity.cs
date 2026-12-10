@@ -1,22 +1,21 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Math = System.Math;
 using System.Text;
+using StringBuilder = System.Text.StringBuilder;
 
 using Android;
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.Net;
+using Uri = Android.Net.Uri;
 using Android.OS;
 using Android.Views;
 using Android.Widget;
 using Java.IO;
 using Java.Lang;
-
-using Math = System.Math;
-using StringBuilder = System.Text.StringBuilder;
-using Uri = Android.Net.Uri;
 
 using AndroidX.Core.Content;
 
@@ -43,13 +42,15 @@ namespace HoneyGainGatherer
         private IBatteryOptimisationHelper? batteryHelper;
         private TextView? statusLabel;
         private TextView? batteryLabel;
-        private TextView? logLabel;
+        private TextView? logEmptyLabel;
+        private ListView? logList;
         private ProgressBar? progressBar;
         private TextView? progressLabel;
         private TextView? localImagesLabel;
         private Switch? gatherToggle;
         private Handler? progressHandler;
         private Runnable? progressPoller;
+        private List<GathererLogEntry> logEntries = [];
 
         /// <inheritdoc/>
         protected override void OnCreate(Bundle? savedInstanceState)
@@ -65,7 +66,8 @@ namespace HoneyGainGatherer
 
             statusLabel = FindViewById<TextView>(Resource.Id.statusLabel);
             batteryLabel = FindViewById<TextView>(Resource.Id.batteryLabel);
-            logLabel = FindViewById<TextView>(Resource.Id.logLabel);
+            logEmptyLabel = FindViewById<TextView>(Resource.Id.logEmptyLabel);
+            logList = FindViewById<ListView>(Resource.Id.logList);
             progressBar = FindViewById<ProgressBar>(Resource.Id.progressBar);
             progressLabel = FindViewById<TextView>(Resource.Id.progressLabel);
             localImagesLabel = FindViewById<TextView>(Resource.Id.localImagesLabel);
@@ -194,13 +196,15 @@ namespace HoneyGainGatherer
 
             donateButton?.Click += (sender, arguments) => OpenDonationPage();
 
+            logList?.ItemClick += OnLogItemClick;
+
             clearLogButton?.Click += (sender, arguments) => ClearLog();
         }
 
         private void ClearLog()
         {
             GathererLogReader.Clear(GetBaseDirectory());
-            RefreshLogLabel();
+            RefreshLog();
 
             ShowMessage(GetString(Resource.String.log_cleared));
         }
@@ -335,7 +339,7 @@ namespace HoneyGainGatherer
 
             RefreshLocalImages();
             RefreshBatteryLabel();
-            RefreshLogLabel();
+            RefreshLog();
         }
 
         private void RefreshBatteryLabel()
@@ -406,30 +410,58 @@ namespace HoneyGainGatherer
             return string.Create(CultureInfo.InvariantCulture, $"{size:0.#} {units[unit]}");
         }
 
-        private void RefreshLogLabel()
+        private void RefreshLog()
         {
-            if (logLabel is null)
+            if (logList is null || logEmptyLabel is null)
             {
                 return;
             }
 
-            List<string> entries = new(GathererLogReader.ReadRecentEntries(GetBaseDirectory(), GetMaximumLogLines()));
+            logEntries.Clear();
+            List<string> summaries = new();
 
-            if (entries.Count.Equals(0))
+            foreach (string rawLog in GathererLogReader.ReadRecentEntries(GetBaseDirectory(), GetMaximumLogLines()))
             {
-                logLabel.Text = GetString(Resource.String.log_empty);
+                GathererLogEntry entry = new(rawLog);
 
+                logEntries.Add(entry);
+                summaries.Add(entry.Summary);
+            }
+
+            logList.Adapter = new LogEntryAdapter(this, summaries);
+
+            ViewStates listVisibility = ViewStates.Visible;
+            ViewStates emptyVisibility = ViewStates.Gone;
+
+            if (logEntries.Count.Equals(0))
+            {
+                listVisibility = ViewStates.Gone;
+                emptyVisibility = ViewStates.Visible;
+            }
+
+            logList.Visibility = listVisibility;
+            logEmptyLabel.Visibility = emptyVisibility;
+        }
+
+        private void OnLogItemClick(object? sender, AdapterView.ItemClickEventArgs arguments)
+        {
+            if (arguments.Position < 0 ||
+                arguments.Position >= logEntries.Count)
+            {
                 return;
             }
 
-            StringBuilder builder = new();
+            AlertDialog.Builder builder = new(this);
 
-            foreach (string line in entries)
-            {
-                builder.AppendLine(line);
-            }
+            builder.SetTitle(Resource.String.log_raw_title);
+            builder.SetMessage(logEntries[arguments.Position].RawLog);
+            builder.SetPositiveButton(Android.Resource.String.Ok, OnLogDialogConfirmed);
+            builder.Show();
+        }
 
-            logLabel.Text = builder.ToString().TrimEnd();
+        private static void OnLogDialogConfirmed(object? sender, DialogClickEventArgs arguments)
+        {
+            // The dialog closes itself once the acknowledgement button is tapped.
         }
 
         private void RequestMissingPermissions()

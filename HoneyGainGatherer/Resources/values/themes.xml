@@ -3,6 +3,11 @@
   <!-- The actions of this application draw every screen edge to edge, so the action bar is
        removed and each screen reserves the system-bar insets itself. -->
   <style name="Theme.HoneyGainGatherer" parent="@android:style/Theme.Material.Light.NoActionBar">
-    <item name="android:windowBackground">@android:color/background_light</item>
+    <item name="android:windowBackground">@color/window_background</item>
+    <item name="android:statusBarColor">@color/window_background</item>
+    <item name="android:navigationBarColor">@color/window_background</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
+    <item name="android:colorAccent">@color/accent</item>
   </style>
 </resources>

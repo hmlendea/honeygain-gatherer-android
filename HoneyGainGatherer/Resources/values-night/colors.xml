@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="accent">#80CBC4</color>
+  <color name="blue">#90CAF9</color>
+  <color name="donate_pink">#C2185B</color>
+  <color name="green">#81C784</color>
+  <color name="ic_launcher_background">#101820</color>
+  <color name="log_border">#90A4AE</color>
+  <color name="log_row_even">#1E1E1E</color>
+  <color name="log_row_odd">#2A2A2A</color>
+  <color name="orange">#FFB74D</color>
+  <color name="red">#EF9A9A</color>
+  <color name="window_background">#121212</color>
+</resources>

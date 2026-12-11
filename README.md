@@ -54,6 +54,7 @@ Images are stored per digest, so a run whose digest matches the extracted image 
 - **Settings page** — the device name, the e-mail address, and the password are edited in the application.
 - **Mandatory device name** — the user enters the name under which the account registers the device; nothing is detected or invented.
 - **Donate button** — opens the funding page of the author, with the same appearance as the reference projects.
+- **Dark theme** — follows the device system theme with dedicated dark colours and system-bar contrast.
 - **Foreground service** — keeps the gatherer running with an ongoing notification.
 - **Automatic start** — the gatherer starts after the device boots and after the application is updated, when the option is enabled.
 - **Battery exemption** — requests the exemption that a permanently running gatherer requires.

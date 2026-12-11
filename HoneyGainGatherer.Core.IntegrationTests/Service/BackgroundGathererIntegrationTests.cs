@@ -19,6 +19,9 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
     [TestFixture]
     public sealed class BackgroundGathererIntegrationTests : IntegrationTestFixture
     {
+        private const int MaximumPollAttempts = 500;
+        private const int PollIntervalMilliseconds = 2;
+
         private RecordingGathererLog log = null!;
 
         [SetUp]
@@ -35,7 +38,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
 
             using CancellationTokenSource cancellationSource = new();
 
-            await RunUntilCancelledAsync(background, cancellationSource).ConfigureAwait(false);
+            await RunUntilCalledAsync(background, gatherer, 2, cancellationSource).ConfigureAwait(false);
 
             Assert.Multiple(() =>
             {
@@ -134,7 +137,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
 
             using CancellationTokenSource cancellationSource = new();
 
-            await RunUntilCancelledAsync(background, cancellationSource).ConfigureAwait(false);
+            await RunUntilCalledAsync(background, gatherer, 1, cancellationSource).ConfigureAwait(false);
 
             Assert.That(loopLog.Entries.Any(entry => entry.Message.Contains("failed", StringComparison.OrdinalIgnoreCase)), Is.True);
         }
@@ -150,7 +153,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
 
             using CancellationTokenSource cancellationSource = new();
 
-            await RunUntilCancelledAsync(background, cancellationSource).ConfigureAwait(false);
+            await RunUntilCalledAsync(background, gatherer, 1, cancellationSource).ConfigureAwait(false);
 
             Assert.That(progressCount, Is.GreaterThan(0));
         }
@@ -201,18 +204,24 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
             });
         }
 
-        private static async Task RunUntilCancelledAsync(
+        private static async Task RunUntilCalledAsync(
             BackgroundGatherer background,
+            SequenceImageGatherer gatherer,
+            int requiredCalls,
             CancellationTokenSource cancellationSource)
         {
             Task loop = background.RunContinuouslyAsync(ValidSettings, cancellationSource.Token);
 
-            while (loop.IsCompleted is false)
+            // The cancellation waits for an observable number of gatherer invocations instead of a
+            // fixed delay, so the retry assertion does not depend on timer granularity.
+            for (int attempt = 0;
+                attempt < MaximumPollAttempts && loop.IsCompleted is false && gatherer.CallCount < requiredCalls;
+                attempt++)
             {
-                await Task.Delay(2).ConfigureAwait(false);
-                cancellationSource.Cancel();
+                await Task.Delay(PollIntervalMilliseconds).ConfigureAwait(false);
             }
 
+            cancellationSource.Cancel();
             await loop.ConfigureAwait(false);
         }
 

@@ -55,6 +55,58 @@ namespace HoneyGainGatherer.Core.UnitTests.TestUtilities
         }
 
         /// <summary>
+        /// Builds an uncompressed tar layer from prepared entries.
+        /// </summary>
+        /// <param name="entries">The entries of the layer.</param>
+        /// <returns>The layer.</returns>
+        public static byte[] CreateLayerWithEntries(params TarEntry[] entries)
+        {
+            using MemoryStream stream = new();
+
+            using (TarWriter writer = new(stream, TarEntryFormat.Pax, true))
+            {
+                foreach (TarEntry entry in entries)
+                {
+                    writer.WriteEntry(entry);
+                }
+            }
+
+            return stream.ToArray();
+        }
+
+        /// <summary>
+        /// Builds the tar description of an empty directory.
+        /// </summary>
+        /// <param name="name">The name of the directory entry.</param>
+        /// <returns>The directory entry.</returns>
+        public static TarEntry CreateDirectoryEntry(string name)
+            => new PaxTarEntry(TarEntryType.Directory, name);
+
+        /// <summary>
+        /// Builds the tar description of a symbolic link.
+        /// </summary>
+        /// <param name="name">The name of the link entry.</param>
+        /// <param name="target">The target of the link.</param>
+        /// <returns>The symbolic-link entry.</returns>
+        public static TarEntry CreateSymbolicLinkEntry(string name, string target)
+            => new PaxTarEntry(TarEntryType.SymbolicLink, name)
+            {
+                LinkName = target
+            };
+
+        /// <summary>
+        /// Builds the tar description of a hard link.
+        /// </summary>
+        /// <param name="name">The name of the link entry.</param>
+        /// <param name="target">The name of the linked file.</param>
+        /// <returns>The hard-link entry.</returns>
+        public static TarEntry CreateHardLinkEntry(string name, string target)
+            => new PaxTarEntry(TarEntryType.HardLink, name)
+            {
+                LinkName = target
+            };
+
+        /// <summary>
         /// Builds a manifest list that offers one platform.
         /// </summary>
         /// <param name="architecture">The architecture of the offered platform.</param>

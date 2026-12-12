@@ -77,6 +77,15 @@ namespace HoneyGainGatherer.Core.Configuration
         public bool IsAutoStartEnabled { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the owner enabled gathering.
+        /// </summary>
+        /// <remarks>
+        /// This value records the intent of the owner and is changed only by the interface; a failure
+        /// never clears it, so the retry loop continues until the owner turns gathering off.
+        /// </remarks>
+        public bool IsGatheringEnabled { get; set; }
+
+        /// <summary>
         /// Gets or sets the largest total size that an image may extract to.
         /// </summary>
         public long MaximumExtractedBytes { get; set; } = DefaultMaximumExtractedBytes;

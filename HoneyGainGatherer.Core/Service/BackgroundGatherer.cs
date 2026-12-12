@@ -17,6 +17,7 @@ namespace HoneyGainGatherer.Core.Service
     public sealed class BackgroundGatherer : IBackgroundGatherer
     {
         private readonly IImageGatherer gatherer;
+        private readonly IOrchestratorClient orchestratorClient;
         private readonly IGathererLog log;
         private readonly TimeSpan retryInterval;
 
@@ -24,18 +25,22 @@ namespace HoneyGainGatherer.Core.Service
         /// Initialises a new instance of the <see cref="BackgroundGatherer"/> class.
         /// </summary>
         /// <param name="gatherer">The gatherer that starts one image run.</param>
+        /// <param name="orchestratorClient">The client that retrieves a fresh account for every attempt.</param>
         /// <param name="log">The log that receives every step.</param>
         /// <param name="retryInterval">The interval between retries after a failure.</param>
         public BackgroundGatherer(
             IImageGatherer gatherer,
+            IOrchestratorClient orchestratorClient,
             IGathererLog log,
             TimeSpan retryInterval)
         {
             ArgumentNullException.ThrowIfNull(gatherer);
+            ArgumentNullException.ThrowIfNull(orchestratorClient);
             ArgumentNullException.ThrowIfNull(log);
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(retryInterval.TotalMinutes);
 
             this.gatherer = gatherer;
+            this.orchestratorClient = orchestratorClient;
             this.log = log;
             this.retryInterval = retryInterval;
         }
@@ -53,9 +58,54 @@ namespace HoneyGainGatherer.Core.Service
 
             while (!cancellationToken.IsCancellationRequested)
             {
-                GathererRunReport report = await gatherer
-                    .RunAsync(settings, cancellationToken)
-                    .ConfigureAwait(false);
+                GathererRunReport report = null!;
+                bool hasReport;
+
+                try
+                {
+                    // The account is retrieved on every attempt so that a retry always runs with a
+                    // freshly assigned account rather than the values of the first attempt.
+                    AccountCredentials account = await orchestratorClient
+                        .GetAccountAsync(settings, cancellationToken)
+                        .ConfigureAwait(false);
+                    settings.EmailAddress = account.EmailAddress;
+                    settings.Password = account.Password;
+
+                    report = await gatherer
+                        .RunAsync(settings, cancellationToken)
+                        .ConfigureAwait(false);
+                    hasReport = true;
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    // Cancellation ends the background loop.
+                    break;
+                }
+                catch (Exception exception)
+                {
+                    // A failed attempt never ends the loop or changes the owner's intent; the run is
+                    // retried until it succeeds or the owner turns gathering off.
+                    hasReport = false;
+
+                    log.WriteError(
+                        GathererOperation.Gatherer,
+                        "The attempt failed, so the next attempt is scheduled.",
+                        exception);
+
+                    log.ReportProgress(
+                        GathererOperation.Gatherer,
+                        string.Create(
+                            CultureInfo.InvariantCulture,
+                            $"The attempt failed. Retrying in {retryInterval.TotalMinutes} minutes."),
+                        new LogInfo(GathererLogInfoKey.RetryMinutes, retryInterval.TotalMinutes));
+                }
+
+                if (!hasReport)
+                {
+                    await DelayOrCancel(retryInterval, cancellationToken).ConfigureAwait(false);
+
+                    continue;
+                }
 
                 // A running image reports a complete, determinate step so that the interface stops
                 // indicating an indeterminate start-up; a failed one stays indeterminate until the retry.

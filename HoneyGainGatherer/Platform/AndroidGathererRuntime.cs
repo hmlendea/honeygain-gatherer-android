@@ -112,20 +112,12 @@ namespace HoneyGainGatherer.Platform
 
             BackgroundGatherer background = new(
                 gatherer,
+                orchestratorClient,
                 log,
                 TimeSpan.FromMinutes(settings.RetryIntervalMinutes));
 
             return coordinator.RunExclusiveAsync(
-                async token =>
-                {
-                    AccountCredentials account = await orchestratorClient
-                        .GetAccountAsync(settings, token)
-                        .ConfigureAwait(false);
-                    settings.EmailAddress = account.EmailAddress;
-                    settings.Password = account.Password;
-
-                    await background.RunContinuouslyAsync(settings, token).ConfigureAwait(false);
-                },
+                token => background.RunContinuouslyAsync(settings, token),
                 cancellationToken);
         }
 

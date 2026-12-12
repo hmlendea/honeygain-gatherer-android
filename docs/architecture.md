@@ -24,7 +24,7 @@ BackgroundGatherer -> ImageGatherer -> RegistryClient
 
 ## Composition
 
-`AndroidGathererRuntime` creates the HTTP client, `OrchestratorClient`, `RegistryClient`, `ImageExtractor`, `ProotRuntimeExecutor`, `ImageGatherer`, and `BackgroundGatherer`. The service owns the runtime until cancellation or an unrecoverable exception.
+`AndroidGathererRuntime` creates the HTTP client, `OrchestratorClient`, `RegistryClient`, `ImageExtractor`, `ProotRuntimeExecutor`, `ImageGatherer`, and `BackgroundGatherer`. The service owns the runtime until cancellation or an unrecoverable exception, and re-creates it while the owner's gathering intent remains enabled.
 
 ## Ownership
 

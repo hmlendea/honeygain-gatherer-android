@@ -36,7 +36,11 @@ namespace HoneyGainGatherer
             ISettingsStore store = GathererPlatform.CreateSettingsStore(baseDirectory);
             GathererSettings settings = store.Load();
 
-            if (!settings.IsAutoStartEnabled || !settings.HasCredentials)
+            // Automatic start resumes gathering that the owner keeps enabled; it never enables or
+            // disables gathering on its own.
+            if (!settings.IsAutoStartEnabled ||
+                !settings.IsGatheringEnabled ||
+                !settings.HasCredentials)
             {
                 return;
             }

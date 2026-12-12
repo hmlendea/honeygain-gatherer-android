@@ -15,6 +15,7 @@
 | `orchestratorUrl` | empty | Account-assignment API base URL. |
 | `orchestratorApiKey` | empty | Bearer credential for account assignment. |
 | `isAutoStartEnabled` | `false` | Enables boot and update starts. |
+| `isGatheringEnabled` | `false` | Records the owner's gathering intent. Written only by the main-screen toggle and never cleared by the service, so the retry loop continues until the owner turns gathering off. |
 | `maximumExtractedBytes` | `4294967296` | Extraction size limit. |
 | `maximumArchiveEntries` | `200000` | Per-layer entry limit. |
 | `maximumLogLines` | `400` | Main-screen log limit. |

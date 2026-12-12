@@ -2,7 +2,7 @@
 
 ## Settings
 
-`GathererSettings` separates persisted configuration from runtime account credentials. `JsonSettingsStore` uses camelCase JSON and case-insensitive reads.
+`GathererSettings` separates persisted configuration from runtime account credentials. `JsonSettingsStore` uses camelCase JSON and case-insensitive reads. `isGatheringEnabled` is the owner's gathering intent: the main-screen toggle is its only writer, and the service reads it to decide whether to keep retrying.
 
 ## Image state
 

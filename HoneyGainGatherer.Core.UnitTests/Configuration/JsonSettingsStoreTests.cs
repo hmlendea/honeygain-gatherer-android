@@ -51,7 +51,8 @@ namespace HoneyGainGatherer.Core.UnitTests.Configuration
                 DeviceName = "honey-gain-box",
                 OrchestratorApiKey = "Test1234!",
                 OrchestratorUrl = "https://test.url.com",
-                IsAutoStartEnabled = true
+                IsAutoStartEnabled = true,
+                IsGatheringEnabled = true
             });
 
             GathererSettings settings = store.Load();
@@ -62,6 +63,7 @@ namespace HoneyGainGatherer.Core.UnitTests.Configuration
                 Assert.That(settings.OrchestratorApiKey, Is.EqualTo("Test1234!"));
                 Assert.That(settings.OrchestratorUrl, Is.EqualTo("https://test.url.com"));
                 Assert.That(settings.IsAutoStartEnabled, Is.True);
+                Assert.That(settings.IsGatheringEnabled, Is.True);
             });
         }
 

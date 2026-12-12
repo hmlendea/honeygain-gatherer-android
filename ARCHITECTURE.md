@@ -109,29 +109,30 @@ The application starts when the owner opens it, or when the boot receiver starts
 flowchart TD
     Start[MainActivity or BootReceiver] --> Service[GathererForegroundService.OnStartCommand]
     Service --> Load[Load settings]
-    Load --> Credentials{Credentials present?}
-    Credentials -->|no| Stop[Do not start]
-    Credentials -->|yes| Runtime[Create AndroidGathererRuntime]
+    Load --> Intent{Gathering enabled by the owner?}
+    Intent -->|no| Stop[Do not start]
+    Intent -->|yes| Runtime[Create AndroidGathererRuntime]
     Runtime --> Loop[BackgroundGatherer.RunContinuouslyAsync]
-    Loop --> Gather[ImageGatherer.RunAsync]
+    Loop --> Account[Retrieve a fresh account from the orchestrator]
+    Account --> Gather[ImageGatherer.RunAsync]
     Gather --> Done{Running or failed?}
     Done -->|failed| Delay[Wait for the retry interval]
     Done -->|running| Observe[Wait for the program to exit]
     Observe --> Delay
-    Delay --> Loop
+    Delay -->|owner still enabled| Loop
 ```
 
 The principal runtime sequence is:
-1. The activity or the boot receiver starts `GathererForegroundService`, which loads the settings and refuses to start when the credentials are incomplete.
+1. The activity or the boot receiver starts `GathererForegroundService`, which loads the settings and refuses to start when the credentials are incomplete or the owner has gathering disabled.
 2. The service composes `AndroidGathererRuntime`, which builds the core services and selects the executor, and then enters `BackgroundGatherer.RunContinuouslyAsync`.
-3. Each iteration resolves the latest digest, extracts it when it is new, starts it, and waits for exit, then waits for the configured retry interval before the next iteration.
+3. Each iteration retrieves a fresh account from the orchestrator, resolves the latest digest, extracts it when it is new, starts it, and waits for exit, then waits for the configured retry interval before the next iteration, which continues while the owner keeps gathering enabled.
 
 ## 🧩 Components
 
 | Component | Responsibility | Principal Dependencies | Lifetime or Ownership |
 |-----------|----------------|------------------------|-----------------------|
 | `AndroidGathererRuntime` | Composes the core services with the Android adapters and exposes the continuous run, as `IAndroidGathererRuntime` | `ImageGatherer`, `GathererLog`, `IGathererPaths`, `DeviceNameServers`, `IGathererRunCoordinator` | Owned by the service for the duration of the run |
-| `BackgroundGatherer` | Repeats the run and applies the retry interval | `IImageGatherer`, `IGathererLog` | Created per run |
+| `BackgroundGatherer` | Retrieves a fresh account on every attempt, repeats the run, and applies the retry interval | `IImageGatherer`, `IOrchestratorClient`, `IGathererLog` | Created per run |
 | `ImageGatherer` | Resolves, extracts, and starts one image | `IRegistryClient`, `IImageExtractor`, `IRuntimeExecutor`, `RuntimePlanBuilder`, `IGathererPaths` | Created per run |
 | `RegistryClient` | Speaks the Docker Registry HTTP API v2 | `HttpClient` | Created per run |
 | `ImageExtractor` | Unpacks a layer into the runtime root with bounds | `System.Formats.Tar` | Created per run |
@@ -280,7 +281,7 @@ The trust boundary runs between the device and the Docker registry, and between 
 
 ### Error Handling
 
-Failures originate in the network, in the archive, in the process launch, and in the program itself. A network failure raises an exception that the background loop reports and retries after the interval, so a transient outage does not terminate the application. An archive violation raises an exception that aborts the extraction, which leaves the previous image intact. A program that exits during the start-up window is reported with its exit code and retried; a program that exits later is restarted after the interval. A cancellation request ends the loop cleanly.
+Failures originate in the network, in the account retrieval, in the archive, in the process launch, and in the program itself. A network or orchestrator failure raises an exception that the background loop reports and retries after the interval, so a transient outage does not terminate the application; every attempt retrieves a fresh account. An archive violation raises an exception that aborts the extraction, which leaves the previous image intact. A program that exits during the start-up window is reported with its exit code and retried; a program that exits later is restarted after the interval. A cancellation request ends the loop cleanly.
 
 ### Observability
 
@@ -292,7 +293,7 @@ The application emits one signal: the activity log. `GathererLog` appends each l
 |--------------------|--------|----------------|---------------------------|
 | Account and device | `gatherer-settings.json` | The e-mail address, the password, and the device name that the program receives | Entered by the owner; never logged |
 | Registry endpoints | `gatherer-settings.json` | The registry host, the authentication host, the service name, the repository, and the tag | Defaults are compiled in and can be overridden |
-| Scheduling | `gatherer-settings.json` | The retry interval and the automatic-start preference | Entered by the owner |
+| Scheduling | `gatherer-settings.json` | The retry interval, the automatic-start preference, and the owner's gathering intent | Entered by the owner; the gathering intent is written only by the main-screen toggle |
 | Extraction bounds | `gatherer-settings.json` | The largest extracted size, the largest entry count, and the retained log lines | Defaults are compiled in |
 
 ### Concurrency and Resource Use
@@ -342,7 +343,7 @@ The application ships as a single APK that the owner installs, and it runs as a 
 
 | Contract | Owner | Invariant | Verification | Change Policy |
 |----------|-------|-----------|--------------|---------------|
-| `gatherer-settings.json` shape | `JsonSettingsStore` | camelCase keys, with `deviceName`, `emailAddress`, `password`, `retryIntervalMinutes`, and the registry keys | Round-trip and partial-file unit tests | A rename requires a migration, because the persisted file is user data |
+| `gatherer-settings.json` shape | `JsonSettingsStore` | camelCase keys, with `deviceName`, `emailAddress`, `password`, `retryIntervalMinutes`, `isGatheringEnabled`, and the registry keys | Round-trip and partial-file unit tests | A rename requires a migration, because the persisted file is user data |
 | Container invocation | `RuntimePlanBuilder` | `tou-accept -email <address> -pass <password> -device <name>`, matching the published image | Unit tests that assert the exact argument order | A change follows a change in the published image |
 | Platform digest directory name | `GathererPaths` | `linux-<architecture>-<digest>` | Unit tests | A change invalidates the stored images, which are then re-downloaded |
 

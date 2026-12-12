@@ -23,9 +23,14 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
         private const int PollIntervalMilliseconds = 2;
 
         private RecordingGathererLog log = null!;
+        private StubOrchestratorClient orchestrator = null!;
 
         [SetUp]
-        public void SetUp() => log = new RecordingGathererLog();
+        public void SetUp()
+        {
+            log = new RecordingGathererLog();
+            orchestrator = new StubOrchestratorClient();
+        }
 
         [Test]
         public async Task GivenAFailedRun_WhenTheLoopRuns_ThenTheRetryIsScheduledAndTheLoopRepeats()
@@ -34,7 +39,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
                 CreateFailedReport(),
                 CreateFailedReport());
             RecordingGathererLog loopLog = new();
-            BackgroundGatherer background = new(gatherer, loopLog, TimeSpan.FromMilliseconds(1));
+            BackgroundGatherer background = new(gatherer, orchestrator, loopLog, TimeSpan.FromMilliseconds(1));
 
             using CancellationTokenSource cancellationSource = new();
 
@@ -54,7 +59,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
             SequenceImageGatherer gatherer = new(
                 CreateRunningReport(execution),
                 CreateFailedReport());
-            BackgroundGatherer background = new(gatherer, log, TimeSpan.FromMilliseconds(1));
+            BackgroundGatherer background = new(gatherer, orchestrator, log, TimeSpan.FromMilliseconds(1));
 
             using CancellationTokenSource cancellationSource = new();
 
@@ -74,7 +79,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
         {
             StubRuntimeExecution execution = new(false, 613);
             SequenceImageGatherer gatherer = new(CreateRunningReport(execution), CreateFailedReport());
-            BackgroundGatherer background = new(gatherer, log, TimeSpan.FromMilliseconds(1));
+            BackgroundGatherer background = new(gatherer, orchestrator, log, TimeSpan.FromMilliseconds(1));
 
             using CancellationTokenSource cancellationSource = new();
 
@@ -97,7 +102,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
         {
             StubRuntimeExecution execution = new(false, 0);
             SequenceImageGatherer gatherer = new(CreateRunningReport(execution));
-            BackgroundGatherer background = new(gatherer, log, TimeSpan.FromMilliseconds(1));
+            BackgroundGatherer background = new(gatherer, orchestrator, log, TimeSpan.FromMilliseconds(1));
 
             using CancellationTokenSource cancellationSource = new();
 
@@ -114,7 +119,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
         {
             StubRuntimeExecution execution = new(false, 0);
             SequenceImageGatherer gatherer = new(CreateRunningReport(execution));
-            BackgroundGatherer background = new(gatherer, log, TimeSpan.FromMilliseconds(1));
+            BackgroundGatherer background = new(gatherer, orchestrator, log, TimeSpan.FromMilliseconds(1));
 
             using CancellationTokenSource cancellationSource = new();
 
@@ -133,7 +138,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
         {
             SequenceImageGatherer gatherer = new(CreateFailedReport(), CreateFailedReport());
             RecordingGathererLog loopLog = new();
-            BackgroundGatherer background = new(gatherer, loopLog, TimeSpan.FromMilliseconds(1));
+            BackgroundGatherer background = new(gatherer, orchestrator, loopLog, TimeSpan.FromMilliseconds(1));
 
             using CancellationTokenSource cancellationSource = new();
 
@@ -149,7 +154,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
             log.ProgressChanged += (sender, progress) => progressCount++;
 
             SequenceImageGatherer gatherer = new(CreateFailedReport(), CreateFailedReport());
-            BackgroundGatherer background = new(gatherer, log, TimeSpan.FromMilliseconds(1));
+            BackgroundGatherer background = new(gatherer, orchestrator, log, TimeSpan.FromMilliseconds(1));
 
             using CancellationTokenSource cancellationSource = new();
 
@@ -162,7 +167,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
         public async Task GivenAnAlreadyCancelledToken_WhenTheLoopStarts_ThenNothingRuns()
         {
             SequenceImageGatherer gatherer = new(CreateFailedReport());
-            BackgroundGatherer background = new(gatherer, log, TimeSpan.FromMilliseconds(1));
+            BackgroundGatherer background = new(gatherer, orchestrator, log, TimeSpan.FromMilliseconds(1));
 
             using CancellationTokenSource cancellationSource = new();
             cancellationSource.Cancel();
@@ -175,7 +180,11 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
         [Test]
         public void GivenAbsentSettings_WhenTheLoopStarts_ThenAnArgumentNullExceptionIsThrown()
         {
-            BackgroundGatherer background = new(new SequenceImageGatherer(CreateFailedReport()), log, TimeSpan.FromMinutes(1));
+            BackgroundGatherer background = new(
+                new SequenceImageGatherer(CreateFailedReport()),
+                orchestrator,
+                log,
+                TimeSpan.FromMinutes(1));
 
             Assert.That(
                 () => background.RunContinuouslyAsync(null!, CancellationToken.None),
@@ -190,16 +199,19 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Service
             Assert.Multiple(() =>
             {
                 Assert.That(
-                    () => new BackgroundGatherer(null!, log, TimeSpan.FromMinutes(1)),
+                    () => new BackgroundGatherer(null!, orchestrator, log, TimeSpan.FromMinutes(1)),
                     Throws.ArgumentNullException);
                 Assert.That(
-                    () => new BackgroundGatherer(gatherer, null!, TimeSpan.FromMinutes(1)),
+                    () => new BackgroundGatherer(gatherer, null!, log, TimeSpan.FromMinutes(1)),
                     Throws.ArgumentNullException);
                 Assert.That(
-                    () => new BackgroundGatherer(gatherer, log, TimeSpan.Zero),
+                    () => new BackgroundGatherer(gatherer, orchestrator, null!, TimeSpan.FromMinutes(1)),
+                    Throws.ArgumentNullException);
+                Assert.That(
+                    () => new BackgroundGatherer(gatherer, orchestrator, log, TimeSpan.Zero),
                     Throws.TypeOf<ArgumentOutOfRangeException>());
                 Assert.That(
-                    () => new BackgroundGatherer(gatherer, log, TimeSpan.FromMinutes(-1)),
+                    () => new BackgroundGatherer(gatherer, orchestrator, log, TimeSpan.FromMinutes(-1)),
                     Throws.TypeOf<ArgumentOutOfRangeException>());
             });
         }

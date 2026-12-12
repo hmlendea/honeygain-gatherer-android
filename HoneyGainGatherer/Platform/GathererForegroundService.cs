@@ -74,43 +74,99 @@ namespace HoneyGainGatherer.Platform
             ISettingsStore store = GathererPlatform.CreateSettingsStore(baseDirectory);
             GathererSettings settings = store.Load();
 
-            if (!settings.HasCredentials)
+            // Gathering runs only while the owner keeps it enabled; a failure never clears the
+            // intent, so the retry loop below continues until the owner turns it off.
+            if (!settings.IsGatheringEnabled)
             {
                 return;
             }
 
-            AndroidGathererRuntime runtime = new(
-                baseDirectory,
-                settings,
-                GathererPlatform.CreateRuntimePlatform());
+            CancellationTokenSource source = new();
 
-            cancellationSource = new CancellationTokenSource();
+            cancellationSource = source;
 
-            _ = RunAsync(runtime, cancellationSource.Token);
+            _ = RunAsync(baseDirectory, source);
         }
 
-        private static async Task RunAsync(AndroidGathererRuntime runtime, CancellationToken cancellationToken)
+        private static async Task RunAsync(string baseDirectory, CancellationTokenSource source)
+        {
+            CancellationToken cancellationToken = source.Token;
+            ISettingsStore store = GathererPlatform.CreateSettingsStore(baseDirectory);
+
+            while (!cancellationToken.IsCancellationRequested)
+            {
+                GathererSettings settings = store.Load();
+
+                if (!settings.IsGatheringEnabled)
+                {
+                    break;
+                }
+
+                AndroidGathererRuntime runtime = new(
+                    baseDirectory,
+                    settings,
+                    GathererPlatform.CreateRuntimePlatform());
+
+                try
+                {
+                    await runtime.RunContinuouslyAsync(cancellationToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    // Cancellation ends the run cleanly.
+                    break;
+                }
+                catch (Exception exception)
+                {
+                    runtime.ReportFailure(exception);
+                }
+                finally
+                {
+                    runtime.Dispose();
+                }
+
+                // The runtime ends only on cancellation or on an unrecoverable failure, and both an
+                // unexpected end and a failure are retried while the owner keeps gathering enabled.
+                if (!await RetryDelayAsync(settings, cancellationToken).ConfigureAwait(false))
+                {
+                    break;
+                }
+            }
+
+            Finish(source);
+        }
+
+        private static async Task<bool> RetryDelayAsync(
+            GathererSettings settings,
+            CancellationToken cancellationToken)
         {
             try
             {
-                await runtime.RunContinuouslyAsync(cancellationToken).ConfigureAwait(false);
+                await Task.Delay(
+                        TimeSpan.FromMinutes(settings.RetryIntervalMinutes),
+                        cancellationToken)
+                    .ConfigureAwait(false);
+
+                return true;
             }
-            catch (OperationCanceledException)
+            catch (TaskCanceledException)
             {
-                // Cancellation ends the run cleanly.
-                return;
+                // Cancellation ends the retry delay and the loop.
+                return false;
             }
-            catch (Exception exception)
+        }
+
+        private static void Finish(CancellationTokenSource source)
+        {
+            // Only the loop that owns the current source clears it, so a rapid restart is not
+            // cancelled by the loop that is ending.
+            if (ReferenceEquals(cancellationSource, source))
             {
-                runtime.ReportFailure(exception);
-            }
-            finally
-            {
-                runtime.Dispose();
-                cancellationSource?.Dispose();
                 cancellationSource = null;
                 GathererProgressState.Clear();
             }
+
+            source.Dispose();
         }
 
         private string GetBaseDirectory()
@@ -134,9 +190,12 @@ namespace HoneyGainGatherer.Platform
 
         private void StopGatherer()
         {
-            cancellationSource?.Cancel();
-            cancellationSource?.Dispose();
+            CancellationTokenSource? source = cancellationSource;
+
             cancellationSource = null;
+
+            source?.Cancel();
+            source?.Dispose();
 
             GathererProgressState.Clear();
         }

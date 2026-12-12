@@ -50,6 +50,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Configuration
                 OrchestratorApiKey = "Test1234!",
                 OrchestratorUrl = "https://test.url.com",
                 IsAutoStartEnabled = true,
+                IsGatheringEnabled = true,
                 MaximumExtractedBytes = 4096,
                 MaximumArchiveEntries = 8,
                 MaximumLogLines = 16,
@@ -70,6 +71,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Configuration
                 Assert.That(loaded.OrchestratorApiKey, Is.EqualTo(original.OrchestratorApiKey));
                 Assert.That(loaded.OrchestratorUrl, Is.EqualTo(original.OrchestratorUrl));
                 Assert.That(loaded.IsAutoStartEnabled, Is.True);
+                Assert.That(loaded.IsGatheringEnabled, Is.True);
                 Assert.That(loaded.MaximumExtractedBytes, Is.EqualTo(4096));
                 Assert.That(loaded.MaximumArchiveEntries, Is.EqualTo(8));
                 Assert.That(loaded.MaximumLogLines, Is.EqualTo(16));
@@ -176,6 +178,7 @@ namespace HoneyGainGatherer.Core.IntegrationTests.Configuration
                 Assert.That(settings.MaximumExtractedBytes, Is.EqualTo(4294967296));
                 Assert.That(settings.RetryIntervalMinutes, Is.EqualTo(10));
                 Assert.That(settings.IsAutoStartEnabled, Is.False);
+                Assert.That(settings.IsGatheringEnabled, Is.False);
             });
         }
 

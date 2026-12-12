@@ -207,10 +207,19 @@ namespace HoneyGainGatherer
         {
             if (arguments.IsChecked)
             {
-                StartGatherer();
+                if (!StartGatherer())
+                {
+                    // Gathering cannot begin without complete credentials, so the intent is not
+                    // recorded and the toggle returns to the state it had before the tap.
+                    RefreshToggle();
+                    RefreshState();
+
+                    return;
+                }
             }
             else
             {
+                SetGatheringRequested(false);
                 StopGatherer();
             }
 
@@ -225,13 +234,23 @@ namespace HoneyGainGatherer
                 return;
             }
 
-            bool isRunning = GathererForegroundService.IsGathererRunning;
+            bool isRequested = ReadGatheringRequested();
 
             // The handler is detached while the state is synchronised so that a refresh does not
             // start or stop the gatherer.
             gatherToggle.CheckedChange -= OnToggleCheckedChange;
-            gatherToggle.Checked = isRunning;
+            gatherToggle.Checked = isRequested;
             gatherToggle.CheckedChange += OnToggleCheckedChange;
+        }
+
+        private bool ReadGatheringRequested()
+        {
+            if (settingsStore is null)
+            {
+                return false;
+            }
+
+            return settingsStore.Load().IsGatheringEnabled;
         }
 
         private void StopGatherer()
@@ -242,7 +261,7 @@ namespace HoneyGainGatherer
             StartService(intent);
         }
 
-        private void StartGatherer()
+        private bool StartGatherer()
         {
             GathererSettings settings = new();
 
@@ -256,14 +275,37 @@ namespace HoneyGainGatherer
                 ShowMessage(GetString(Resource.String.credentials_missing));
                 OpenSettings();
 
-                return;
+                return false;
             }
+
+            SetGatheringRequested(true);
+
             Intent intent = new(this, typeof(GathererForegroundService));
             intent.SetAction(GathererForegroundService.ActionStart);
 
             StartService(intent);
 
             RefreshState();
+
+            return true;
+        }
+
+        private void SetGatheringRequested(bool isRequested)
+        {
+            if (settingsStore is null)
+            {
+                return;
+            }
+
+            GathererSettings settings = settingsStore.Load();
+
+            if (settings.IsGatheringEnabled == isRequested)
+            {
+                return;
+            }
+
+            settings.IsGatheringEnabled = isRequested;
+            settingsStore.Save(settings);
         }
 
         private void OpenSettings()

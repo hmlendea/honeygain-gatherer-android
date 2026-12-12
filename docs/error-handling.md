@@ -6,7 +6,7 @@ Malformed or unreadable settings JSON is ignored and defaults are returned. Inva
 
 ## Network
 
-Non-success registry responses raise from `HttpClient`. Missing tokens, invalid manifests, missing layers, and unsupported architectures raise explicit `InvalidOperationException` or `PlatformNotSupportedException` failures. The background loop logs the failure and retries after `retryIntervalMinutes`.
+Non-success registry responses raise from `HttpClient`. Missing tokens, invalid manifests, missing layers, and unsupported architectures raise explicit `InvalidOperationException` or `PlatformNotSupportedException` failures. An orchestrator that cannot supply an account raises from `OrchestratorClient` as well. The background loop logs any such failure and retries after `retryIntervalMinutes`; each attempt retrieves a fresh account, and a failure never ends the loop, so the retry continues until gathering succeeds or the owner turns gathering off.
 
 ## Extraction
 

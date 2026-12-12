@@ -80,6 +80,7 @@ namespace HoneyGainGatherer.Core.Configuration
                 ImageRepository = source.ImageRepository,
                 ImageTag = source.ImageTag,
                 IsAutoStartEnabled = source.IsAutoStartEnabled,
+                IsGatheringEnabled = source.IsGatheringEnabled,
                 MaximumArchiveEntries = source.MaximumArchiveEntries,
                 MaximumExtractedBytes = source.MaximumExtractedBytes,
                 MaximumLogLines = source.MaximumLogLines,
@@ -95,6 +96,7 @@ namespace HoneyGainGatherer.Core.Configuration
             target.OrchestratorApiKey = source.OrchestratorApiKey;
             target.OrchestratorUrl = source.OrchestratorUrl;
             target.IsAutoStartEnabled = source.IsAutoStartEnabled;
+            target.IsGatheringEnabled = source.IsGatheringEnabled;
             target.MaximumArchiveEntries = source.MaximumArchiveEntries;
             target.MaximumExtractedBytes = source.MaximumExtractedBytes;
             target.MaximumLogLines = source.MaximumLogLines;

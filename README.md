@@ -56,6 +56,7 @@ Images are stored per digest, so a run whose digest matches the extracted image 
 - **Donate button** — opens the funding page of the author, with the same appearance as the reference projects.
 - **Dark theme** — follows the device system theme with dedicated dark colours and system-bar contrast.
 - **Foreground service** — keeps the gatherer running with an ongoing notification.
+- **Continuous recovery** — while the owner leaves gathering enabled, stopped or failed image runs retry continuously and retrieve a fresh account from the orchestrator before every attempt.
 - **Automatic start** — the gatherer starts after the device boots and after the application is updated, when the option is enabled.
 - **Battery exemption** — requests the exemption that a permanently running gatherer requires.
 - **Activity log** — the recent progress, the download steps, and the output of the image are shown on the main screen and retained in a log file.
@@ -66,8 +67,9 @@ Images are stored per digest, so a run whose digest matches the extracted image 
 
 1. Open the application.
 2. Tap Settings, enter the device name, the e-mail address, and the password of the HoneyGain account, and save.
-3. Tap Gather now. The application resolves the latest image, extracts it, and starts it.
-4. Read the recent activity at the bottom of the main screen to follow the download and the output of the program.
+3. Tap Gather now. The application resolves the latest image, extracts it, and starts it; each retry retrieves a fresh account from the orchestrator.
+4. Leave the gathering toggle enabled to allow continuous recovery, or turn it off manually to stop retries.
+5. Read the recent activity at the bottom of the main screen to follow the download and the output of the program.
 
 ## Execution Mode
 
@@ -110,6 +112,7 @@ The settings are stored in `gatherer-settings.json` in the private `files` direc
   "emailAddress": "",
   "password": "",
   "isAutoStartEnabled": false,
+  "isGatheringEnabled": false,
   "maximumExtractedBytes": 4294967296,
   "maximumArchiveEntries": 200000,
   "maximumLogLines": 400
@@ -127,6 +130,7 @@ The settings are stored in `gatherer-settings.json` in the private `files` direc
 | `emailAddress` | The e-mail address of the HoneyGain account. |
 | `password` | The password of the HoneyGain account. |
 | `isAutoStartEnabled` | Starts the gatherer after the device boots and after the application is updated. |
+| `isGatheringEnabled` | Records whether the owner enabled gathering. It is written only by the main-screen toggle, is never changed by the application, a failure, or a retry, and keeps the retry running until the owner turns gathering off. |
 | `maximumExtractedBytes` | The largest total size to which the layers may extract. |
 | `maximumArchiveEntries` | The largest number of entries that one layer may contain. |
 | `maximumLogLines` | The number of lines that the main screen retains. |
